@@ -23,54 +23,48 @@ const NAV_LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
-const WORKSHEET_TABS = [
+const CRM_STAGES = [
   {
-    name: "BALI",
-    leads: 69,
-    sample: "Sandhya Rojar • Sydney • 3–4 Travellers",
-    campaign: "FlySailStay Travels - Bali Holiday Leads",
+    name: "New Lead",
+    badge: "Intake Queue",
+    title: "Capture & Route Incoming Prospects",
+    summary:
+      "Standardized contact details with automatic duplicate checks and instant owner assignment.",
   },
   {
-    name: "New Zealand",
-    leads: 6,
-    sample: "Melbourne Enquiry • Within 45 Days",
-    campaign: "NZ Scenic Holiday Leads",
+    name: "Contacted",
+    badge: "First Touch",
+    title: "Calls, Messages & Touchpoint History",
+    summary:
+      "Log outreach outcomes, call summaries, and initial prospect responses on one timeline.",
   },
   {
-    name: "VIETNAM",
-    leads: 50,
-    sample: "Australia Form • Couple & Family Tours",
-    campaign: "Vietnam Discovery Leads",
+    name: "Follow-Up",
+    badge: "Active Queue",
+    title: "Scheduled Callbacks & Due Alerts",
+    summary:
+      "Set follow-up dates directly from any lead and track Overdue and Due Today queues.",
   },
   {
-    name: "FIJI",
-    leads: 58,
-    sample: "Island Resort Enquiry • Direct Meta Lead",
-    campaign: "Fiji Holiday Leads",
+    name: "Qualified",
+    badge: "Opportunity",
+    title: "Needs, Budget & Timeline Tracking",
+    summary:
+      "Keep customer requirements, priorities, and next steps organized for every specialist.",
   },
   {
-    name: "DUBAI INDIA",
-    leads: 158,
-    sample: "Luxury & Family Packages • Agent Routed",
-    campaign: "Dubai India Prospecting",
+    name: "Proposal Sent",
+    badge: "Negotiation",
+    title: "Clear Handoffs & Protected Notes",
+    summary:
+      "Collaborate with internal notes and append-only audit logs without losing deal context.",
   },
   {
-    name: "THAILAND INDIA",
-    leads: 135,
-    sample: "Phuket & Bangkok • Custom Itinerary",
-    campaign: "Thailand India Prospecting",
-  },
-  {
-    name: "BALI - India",
-    leads: 37,
-    sample: "Honeymoon & Group Departures",
-    campaign: "Bali India Lead Form",
-  },
-  {
-    name: "Singapore India",
-    leads: 41,
-    sample: "City + Sentosa Family Packages",
-    campaign: "Singapore India Lead Form",
+    name: "Won / Closed",
+    badge: "Conversion",
+    title: "Deal Closure & Team Attribution",
+    summary:
+      "Mark deals Won to trigger instant team attribution and live conversion reporting.",
   },
 ];
 
@@ -79,68 +73,80 @@ const WORKFLOW_MODULES = [
     id: "pipeline",
     code: "01",
     label: "Lead Pipeline",
-    headline: "Zero spreadsheet clutter. Just leads ready to close.",
-    body: "Search across 500+ leads in milliseconds. Filter by Today, Yesterday, Last 7/30 days, This/Last Month, Maximum, or Custom dates — and open full Google Sheet enquiry details in a single slide-over drawer.",
+    image: "/images/workflow-studio.jpg",
+    imageAlt: "Sales lead reviewing incoming CRM pipeline on a tablet",
+    imagePosition: "object-[50%_18%]",
+    headline: "Every prospect organized. Every deal moving forward.",
+    body: "Track leads from initial enquiry to won deal in one clean view. Filter by date range, status, or owner, update stages in bulk, and open full contact timelines in a single click.",
     metrics: [
-      { k: "FILTER MODES", v: "8 Date Presets" },
-      { k: "BULK ACTIONS", v: "Assign & Status" },
-      { k: "CLOSURE UX", v: "Won Celebration" },
+      { k: "PIPELINE", v: "Search, Filter & Sort" },
+      { k: "ACTIONS", v: "Bulk Assign & Status" },
+      { k: "HISTORY", v: "Full Contact Timeline" },
     ],
   },
   {
     id: "calendar",
     code: "02",
-    label: "Follow-up Calendar",
-    headline: "Every callback, meeting, and overdue alert in one place.",
-    body: "Switch between Month, Week, Day, and Agenda views with FullCalendar. Overdue items surface automatically so no hot prospect goes cold.",
+    label: "Follow-Ups",
+    image: "/images/workflow-calendar.jpg",
+    imageAlt: "Sales consultant planning scheduled follow-ups at an evening desk",
+    imagePosition: "object-[50%_22%]",
+    headline: "Never miss a callback or scheduled meeting.",
+    body: "Plan calls and reminders across Month, Week, Day, and Agenda calendar views. Overdue and Due Today queues keep daily priorities front and center so warm opportunities never cool down.",
     metrics: [
-      { k: "VIEWS", v: "Month / Week / Day" },
-      { k: "QUEUES", v: "Overdue & Due Today" },
-      { k: "AUDIT", v: "Next Follow-up Auto-Sync" },
+      { k: "CALENDAR", v: "Month, Week & Day" },
+      { k: "PRIORITIES", v: "Overdue & Due Today" },
+      { k: "REMINDERS", v: "Instant Reschedule" },
     ],
   },
   {
-    id: "sync",
+    id: "routing",
     code: "03",
-    label: "Multi-Tab Sync",
-    headline: "8 destination tabs synced idempotently in seconds.",
-    body: "FlyCRM reads all published worksheet tabs, preserves original lead created_time from your sheet, strips Meta phone prefixes, and never overwrites CRM statuses or notes.",
+    label: "Analytics",
+    image: "/images/workflow-sync.jpg",
+    imageAlt: "Operations specialist reviewing CRM conversion reports",
+    imagePosition: "object-[50%_22%]",
+    headline: "Clear conversion insights across every teammate.",
+    body: "Measure lead volume, active follow-ups, and closed-won performance in real time. Clean contact records and protected CRM notes ensure your team reporting stays reliable.",
     metrics: [
-      { k: "DEDUPLICATION", v: "ID + Phone + Tab" },
-      { k: "SAFETY", v: "CRM Fields Protected" },
-      { k: "CONTROL", v: "Admin + Backend Sync" },
+      { k: "REPORTING", v: "Win Rate & Volume" },
+      { k: "RECORDS", v: "Clean & Deduplicated" },
+      { k: "NOTES", v: "Private Team Context" },
     ],
   },
   {
     id: "isolation",
     code: "04",
-    label: "Role Isolation",
-    headline: "Admins see the whole floor. Employees see their desk.",
-    body: "Server-verified role permissions keep employee dashboards strictly scoped to their own assigned leads, calendar events, reports, and personal activity history.",
+    label: "Permissions",
+    image: "/images/workflow-isolation.jpg",
+    imageAlt: "Specialists working at separate focused desks in a glass studio",
+    imagePosition: "object-center",
+    headline: "Full visibility for leaders. Focus for reps.",
+    body: "Role-based workspaces separate executive oversight from daily selling. Admins manage team capacity and audit activity, while sales reps see only their assigned pipeline and calendar.",
     metrics: [
-      { k: "ADMIN PORTAL", v: "/admin" },
-      { k: "EMPLOYEE DESK", v: "/employee" },
-      { k: "AUDIT LOGS", v: "Append-Only Trail" },
+      { k: "LEADERSHIP", v: "Team & Pipeline Control" },
+      { k: "SALES DESK", v: "Assigned Leads Only" },
+      { k: "ACTIVITY", v: "Complete Audit Trail" },
     ],
   },
 ];
 
 const FAQS = [
   {
-    q: "How do Admin and Employee logins work?",
+    q: "How do Admin and Employee portals work in FlyCRM?",
     a: "Click LOG IN at the top right and sign in with your work email. FlyCRM verifies your profile role on the server and routes Admins to /admin and Employees to /employee.",
   },
   {
-    q: "Will syncing Google Sheets overwrite lead statuses or employee notes?",
-    a: "Never. Sync updates source columns and preserves every CRM-managed field — status, assigned employee, follow-ups, and internal notes.",
+    q: "What can sales specialists manage inside their CRM desk?",
+    a: "Reps can update pipeline statuses, log internal call notes, schedule or reschedule follow-ups on the calendar, clear Due Today queues, and track personal conversions.",
   },
   {
-    q: "Are lead dates taken from the Google Sheet or sync time?",
-    a: "FlyCRM reads the original created_time from each worksheet row so date filters (Today, Last 7 days, Last month, Custom) always reflect when the lead actually arrived.",
+    q: "How do date filters and reporting work?",
+    a: "Filter records instantly by Today, Yesterday, Last 7 or 30 days, This Month, Last Month, Maximum, or Custom dates while monitoring conversion rates across your team.",
   },
   {
     q: "Can employees see unassigned leads or another teammate's pipeline?",
-    a: "No. Employee views are strictly limited to leads assigned to their own account.",
+    a: "No. Role-based isolation ensures employee views are strictly limited to leads assigned to their own account.",
   },
 ];
 
@@ -186,7 +192,7 @@ export function HomeLanding({
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bubbleClosed, setBubbleClosed] = useState(false);
-  const [selectedTab, setSelectedTab] = useState(WORKSHEET_TABS[0].name);
+  const [selectedStage, setSelectedStage] = useState(CRM_STAGES[0].name);
   const [activeModule, setActiveModule] = useState("pipeline");
   const [previewRole, setPreviewRole] = useState<"admin" | "employee">("admin");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -198,8 +204,8 @@ export function HomeLanding({
   }, []);
 
   const dashboardHref = sessionRole === "admin" ? "/admin" : "/employee";
-  const activeTabInfo =
-    WORKSHEET_TABS.find((t) => t.name === selectedTab) ?? WORKSHEET_TABS[0];
+  const activeStageInfo =
+    CRM_STAGES.find((stage) => stage.name === selectedStage) ?? CRM_STAGES[0];
   const currentModule =
     WORKFLOW_MODULES.find((m) => m.id === activeModule) ?? WORKFLOW_MODULES[0];
 
@@ -215,13 +221,10 @@ export function HomeLanding({
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-6 px-4">
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[11px] font-bold tracking-wider uppercase">
-                LIVE SYNC
+                CRM PIPELINE
               </span>
               <span className="font-black text-base sm:text-lg tracking-[-0.02em] uppercase text-white">
-                FLYSAILSTAYS CRM 2.0
-              </span>
-              <span className="font-mono text-[11px] tracking-widest uppercase text-white/70">
-                8 WORKSHEET TABS • 554 LEADS
+                FLYCRM SALES SUITE
               </span>
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[11px] font-bold tracking-wider uppercase">
                 ROLE-BASED PORTALS
@@ -238,7 +241,7 @@ export function HomeLanding({
       </div>
 
       {/* Hero + Overlaid Interactive Header */}
-      <section className="relative min-h-[680px] lg:min-h-[760px] w-full overflow-hidden flex flex-col justify-between bg-[#141312]">
+      <section className="relative min-h-[680px] lg:min-h-[760px] w-full overflow-hidden flex flex-col justify-between pt-20 bg-[#141312]">
         {/* Authentic Editorial Background Photography */}
         <Image
           src="/images/hero-founder.jpg"
@@ -252,13 +255,13 @@ export function HomeLanding({
         <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/15" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
 
-        {/* Interactive Header */}
+        {/* Interactive Header (absolute -> fixed with 0px layout shift on scroll) */}
         <header
           className={cn(
-            "w-full z-40 transition-all duration-200",
+            "w-full z-40 transition-colors duration-200 left-0 right-0 top-0",
             scrolled
-              ? "fixed top-0 left-0 right-0 bg-black/80 backdrop-blur-md border-b border-white/10"
-              : "relative"
+              ? "fixed bg-black/85 backdrop-blur-md border-b border-white/10"
+              : "absolute"
           )}
         >
           <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
@@ -376,12 +379,12 @@ export function HomeLanding({
         </header>
 
         {/* Hero Main Content */}
-        <div className="relative z-10 max-w-[1380px] w-full mx-auto px-5 sm:px-8 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 items-end gap-10">
+        <div className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-5 sm:px-8 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-7 space-y-6 lg:pb-10"
           >
             <h1 className="text-[48px] sm:text-[64px] lg:text-[78px] font-black tracking-[-0.045em] leading-[0.94] text-white">
               Close smarter,
@@ -390,8 +393,8 @@ export function HomeLanding({
             </h1>
 
             <p className="text-base sm:text-lg text-white/85 max-w-md leading-relaxed font-normal">
-              Assign leads to your team, manage
-              calendar follow-ups, and close deals faster from one calm workspace.
+              Assign leads to your team, manage calendar follow-ups, and close
+              deals faster from one calm CRM workspace.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -418,25 +421,25 @@ export function HomeLanding({
             </div>
           </motion.div>
 
-          {/* Floating Real-Time Notification Bubbles (Over Right-Center of Photo) */}
-          <div className="lg:col-span-6 flex flex-col items-start lg:items-center justify-end gap-3 pb-2">
+          {/* Floating Real-Time Notification Bubbles (Bottom-Right Corner) */}
+          <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-2.5 lg:self-end lg:pb-2">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.2 }}
-              className="bg-[#6b39f4] text-white rounded-2xl p-4 shadow-2xl w-full max-w-[300px] space-y-3"
+              className="bg-[#6b39f4] text-white rounded-2xl p-3.5 shadow-2xl w-full max-w-[270px] space-y-2.5 lg:mr-6"
             >
               <p className="text-[13px] font-medium leading-snug">
                 {bubbleClosed
-                  ? "🎉 Congratulations! Bali lead marked Won / Closed."
-                  : "Hey 👋 New Bali lead arrived from Meta"}
+                  ? "🎉 Congratulations! Deal marked Won / Closed."
+                  : "Hey 👋 New qualified lead assigned to your desk"}
               </p>
               <button
                 type="button"
                 onClick={() => setBubbleClosed((v) => !v)}
-                className="w-full py-2.5 px-4 rounded-xl bg-white/18 hover:bg-white/25 text-white text-xs font-semibold transition cursor-pointer"
+                className="w-full py-2 px-4 rounded-xl bg-white/18 hover:bg-white/25 text-white text-xs font-semibold transition cursor-pointer"
               >
-                {bubbleClosed ? "Reset Lead Status" : "Mark Deal Closed"}
+                {bubbleClosed ? "Reset Deal Status" : "Mark Deal Closed"}
               </button>
             </motion.div>
 
@@ -444,41 +447,20 @@ export function HomeLanding({
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.32 }}
-              className="bg-black/60 backdrop-blur-md text-white/95 rounded-2xl px-4 py-3 border border-white/12 w-full max-w-[300px] flex items-center gap-3 shadow-xl lg:ml-10"
+              className="bg-black/65 backdrop-blur-md text-white/95 rounded-2xl px-4 py-3 border border-white/12 w-full max-w-[270px] flex items-center gap-3 shadow-xl"
             >
               <div className="w-7 h-7 rounded-full bg-amber-300/90 text-black font-bold text-[11px] flex items-center justify-center shrink-0">
-                SR
+                AM
               </div>
               <p className="text-xs leading-snug text-white/90">
-                Looking for a 7-night Bali package from Sydney for 4 travellers.
+                Follow-up call scheduled for 3:00 PM — proposal ready for review.
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* Bottom Trust Strip + Scroll Arrow */}
-        <div className="relative z-10 max-w-[1380px] w-full mx-auto px-5 sm:px-8 pb-6 flex items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-white/85">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm tracking-tight">Supabase</span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
-                Auth &amp; DB
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm tracking-tight">8 Tabs</span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
-                Live Sheet Sync
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm tracking-tight">FullCalendar</span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
-                Follow-ups
-              </span>
-            </div>
-          </div>
-
+        {/* Scroll Arrow */}
+        <div className="relative z-10 max-w-[1380px] w-full mx-auto px-5 sm:px-8 pb-5 flex items-center justify-center sm:justify-start">
           <motion.a
             href="#features"
             aria-label="Scroll to features"
@@ -502,30 +484,30 @@ export function HomeLanding({
             className="lg:col-span-6 space-y-6"
           >
             <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-[#6b39f4]">
-              MULTI-TAB GOOGLE SHEETS ENGINE
+              CORE CRM WORKSPACE
             </span>
             <h2 className="text-4xl sm:text-5xl font-black tracking-[-0.04em] leading-[0.98] text-black">
-              Every worksheet tab, neatly routed.
+              Every stage of your pipeline, neatly tracked.
             </h2>
             <p className="text-base text-neutral-600 leading-relaxed max-w-lg">
-              Your leads arrive across destination tabs — Bali, New Zealand, Vietnam,
-              Fiji, Dubai, Thailand, and Singapore. FlyCRM imports every tab with its
-              real sheet timestamp and preserves every CRM status update.
+              Move prospects smoothly from first touch to closed deal. Assign
+              owners, log call notes, schedule follow-ups, and track real-time
+              conversion momentum across your entire sales team.
             </p>
 
-            {/* Interactive Tab Switcher */}
+            {/* Interactive CRM Stage Switcher */}
             <div className="space-y-3">
               <p className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                Click a destination tab to preview synced data:
+                Click a pipeline stage to preview CRM workflow:
               </p>
               <div className="flex flex-wrap gap-2">
-                {WORKSHEET_TABS.map((tab) => {
-                  const active = tab.name === selectedTab;
+                {CRM_STAGES.map((stage) => {
+                  const active = stage.name === selectedStage;
                   return (
                     <button
-                      key={tab.name}
+                      key={stage.name}
                       type="button"
-                      onClick={() => setSelectedTab(tab.name)}
+                      onClick={() => setSelectedStage(stage.name)}
                       className={cn(
                         "px-3.5 py-2 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider border transition cursor-pointer",
                         active
@@ -533,7 +515,7 @@ export function HomeLanding({
                           : "bg-neutral-100 text-neutral-700 border-neutral-200 hover:bg-neutral-200"
                       )}
                     >
-                      {tab.name}
+                      {stage.name}
                     </button>
                   );
                 })}
@@ -541,7 +523,7 @@ export function HomeLanding({
 
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeTabInfo.name}
+                  key={activeStageInfo.name}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -550,21 +532,18 @@ export function HomeLanding({
                 >
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#6b39f4] font-bold">
-                      SOURCE: {activeTabInfo.name}
+                      STAGE: {activeStageInfo.name}
                     </p>
                     <p className="text-sm font-semibold text-black mt-0.5">
-                      {activeTabInfo.campaign}
+                      {activeStageInfo.title}
                     </p>
                     <p className="text-xs text-neutral-500 mt-0.5">
-                      {activeTabInfo.sample}
+                      {activeStageInfo.summary}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-2xl font-black tracking-tight text-black block">
-                      {activeTabInfo.leads}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase text-neutral-500">
-                      Leads
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-black text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                      {activeStageInfo.badge}
                     </span>
                   </div>
                 </motion.div>
@@ -582,7 +561,7 @@ export function HomeLanding({
             <div className="rounded-3xl overflow-hidden shadow-2xl border border-neutral-200 relative">
               <Image
                 src="/images/workspace-team.jpg"
-                alt="Specialists reviewing travel leads and follow-ups in a studio office"
+                alt="Sales team collaborating on CRM deals and scheduled follow-ups"
                 width={1200}
                 height={900}
                 className="w-full h-[380px] sm:h-[460px] object-cover"
@@ -590,17 +569,17 @@ export function HomeLanding({
               <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-md text-white rounded-2xl p-4 flex items-center justify-between gap-4 border border-white/10">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-[#80ff2e]">
-                    ZERO DUPLICATES
+                    UNIFIED CRM WORKSPACE
                   </p>
                   <p className="text-sm font-semibold mt-0.5">
-                    554 leads synced cleanly with original timestamps
+                    Leads, call notes, follow-ups, and team accountability in one place
                   </p>
                 </div>
                 <Link
                   href={sessionRole ? dashboardHref : "/login"}
                   className="shrink-0 bg-white text-black font-mono text-[11px] font-bold uppercase tracking-wider px-4 py-2.5 rounded-full hover:bg-neutral-100 transition"
                 >
-                  VIEW LEADS
+                  OPEN CRM
                 </Link>
               </div>
             </div>
@@ -615,7 +594,7 @@ export function HomeLanding({
       >
         <div className="max-w-[1380px] mx-auto px-5 sm:px-8 space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-xl">
+            <div className="space-y-3 max-w-lg">
               <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-[#80ff2e]">
                 INSIDE THE PLATFORM
               </span>
@@ -624,7 +603,7 @@ export function HomeLanding({
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap lg:flex-nowrap lg:justify-end gap-2 shrink-0">
               {WORKFLOW_MODULES.map((mod) => {
                 const active = activeModule === mod.id;
                 return (
@@ -665,11 +644,11 @@ export function HomeLanding({
               className="relative rounded-3xl overflow-hidden border border-white/10 min-h-[420px] sm:min-h-[460px] flex items-end lg:items-center bg-[#121215]"
             >
               <Image
-                src="/images/workflow-studio.jpg"
-                alt="Sales lead reviewing follow-ups on a tablet in evening studio"
+                src={currentModule.image}
+                alt={currentModule.imageAlt}
                 fill
                 sizes="(max-width: 1380px) 100vw, 1380px"
-                className="object-cover object-center"
+                className={cn("object-cover", currentModule.imagePosition)}
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/20" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
@@ -743,44 +722,62 @@ export function HomeLanding({
             </div>
           </div>
 
-          {/* Full-Bleed Featured Editorial Portal Image */}
-          <div className="relative rounded-3xl overflow-hidden min-h-[380px] sm:min-h-[430px] border border-neutral-200 shadow-xl flex items-center">
-            <Image
-              src="/images/portal-desk.jpg"
-              alt="Sales specialist talking with a lead on a wireless headset by a sunlit studio window"
-              fill
-              sizes="(max-width: 1380px) 100vw, 1380px"
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
-
-            <div className="relative z-10 p-7 sm:p-12 max-w-xl text-white space-y-5">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[10px] font-bold tracking-widest uppercase">
-                {previewRole === "admin" ? "ADMIN COMMAND CENTER" : "EMPLOYEE SALES DESK"}
-              </span>
-              <h3 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-[1.0]">
-                {previewRole === "admin"
-                  ? "See every tab, agent, and conversion rate."
-                  : "Focus only on the leads assigned to you."}
-              </h3>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                {previewRole === "admin"
-                  ? "Assign leads in bulk, audit team activity logs, and sync all 8 destination worksheets in seconds."
-                  : "Log internal CRM notes, manage daily callback queues, and celebrate every Won deal."}
-              </p>
-              <Link
-                href={
-                  sessionRole
-                    ? dashboardHref
-                    : "/login"
+          {/* Full-Bleed Featured Editorial Portal Image (changes per selected portal) */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={previewRole}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="relative rounded-3xl overflow-hidden min-h-[420px] sm:min-h-[490px] border border-neutral-200 shadow-xl flex items-center bg-[#121215]"
+            >
+              <Image
+                src={
+                  previewRole === "admin"
+                    ? "/images/portal-admin.jpg"
+                    : "/images/portal-desk.jpg"
                 }
-                className="inline-flex items-center gap-2 bg-[#ea00ff] hover:bg-[#d500e8] text-white font-mono text-xs font-bold uppercase tracking-wider px-7 py-3.5 rounded-full shadow-lg transition"
-              >
-                {previewRole === "admin" ? "ADMIN LOGIN" : "EMPLOYEE LOGIN"}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
+                alt={
+                  previewRole === "admin"
+                    ? "Operations director overseeing the Admin Command Center"
+                    : "Sales specialist talking with a lead on a wireless headset"
+                }
+                fill
+                sizes="(max-width: 1380px) 100vw, 1380px"
+                className={cn(
+                  "object-cover",
+                  previewRole === "admin"
+                    ? "object-[50%_14%]"
+                    : "object-[50%_20%]"
+                )}
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
+
+              <div className="relative z-10 p-7 sm:p-12 max-w-xl text-white space-y-5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[10px] font-bold tracking-widest uppercase">
+                  {previewRole === "admin" ? "ADMIN COMMAND CENTER" : "EMPLOYEE SALES DESK"}
+                </span>
+                <h3 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-[1.0]">
+                  {previewRole === "admin"
+                    ? "See every pipeline, agent, and conversion rate."
+                    : "Focus only on the leads assigned to you."}
+                </h3>
+                <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+                  {previewRole === "admin"
+                    ? "Assign leads in bulk, track team conversion metrics, and audit activity logs in seconds."
+                    : "Log internal CRM notes, manage daily callback queues, and celebrate every Won deal."}
+                </p>
+                <Link
+                  href={sessionRole ? dashboardHref : "/login"}
+                  className="inline-flex items-center gap-2 bg-[#ea00ff] hover:bg-[#d500e8] text-white font-mono text-xs font-bold uppercase tracking-wider px-7 py-3.5 rounded-full shadow-lg transition"
+                >
+                  {previewRole === "admin" ? "ADMIN LOGIN" : "EMPLOYEE LOGIN"}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </motion.div>
+          </AnimatePresence>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div
@@ -804,8 +801,8 @@ export function HomeLanding({
               </h3>
               <ul className="mt-5 space-y-2.5 text-sm opacity-90">
                 {[
-                  "View all 8 worksheet tabs & bulk assign leads",
-                  "Trigger Sync Leads & export filtered CSVs",
+                  "Filter pipeline stages & bulk assign leads",
+                  "Monitor conversion performance & export CSVs",
                   "Team conversion reports & global activity logs",
                   "Manage employee accounts & pipeline statuses",
                 ].map((item) => (
@@ -941,8 +938,9 @@ export function HomeLanding({
           <div className="space-y-3">
             <BrandWordmark />
             <p className="text-xs text-white/55 leading-relaxed max-w-xs">
-              Modern Lead Management CRM powered by Supabase and multi-tab Google
-              Sheets synchronization.
+              Modern Customer Relationship Management (CRM) platform built for
+              fast lead assignment, scheduled follow-ups, and conversion
+              tracking.
             </p>
           </div>
 

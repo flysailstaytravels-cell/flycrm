@@ -40,6 +40,16 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  const isPublic = PUBLIC_PATHS.has(pathname);
+
+  // Fast-path public home page when user has no Supabase session cookies
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+  if (pathname === "/" && !hasAuthCookie) {
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll() {
@@ -61,8 +71,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublic = PUBLIC_PATHS.has(pathname);
-
   if (!user) {
     if (isPublic) return supabaseResponse;
     if (pathname.startsWith("/api/")) {
@@ -76,48 +84,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Load user's profile role & active state directly on the server
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, is_active")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!profile || !profile.is_active) {
-    if (pathname === "/disabled") return supabaseResponse;
-    if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Account is disabled" }, { status: 403 });
-    }
-    const disabledUrl = request.nextUrl.clone();
-    disabledUrl.pathname = "/disabled";
-    return NextResponse.redirect(disabledUrl);
-  }
-
-  const homePath = profile.role === "admin" ? "/admin" : "/employee";
-
-  // Redirect authenticated active users away from login, register, or disabled to their dashboard
-  if (
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname === "/disabled"
-  ) {
-    const destUrl = request.nextUrl.clone();
-    destUrl.pathname = homePath;
-    return NextResponse.redirect(destUrl);
-  }
-
-  // Strictly block employees from /admin routes and admins from accidental role confusion
-  if (pathname.startsWith("/admin") && profile.role !== "admin") {
-    const forbiddenUrl = request.nextUrl.clone();
-    forbiddenUrl.pathname = "/employee";
-    return NextResponse.redirect(forbiddenUrl);
-  }
-
-  if (pathname.startsWith("/employee") && profile.role !== "employee") {
-    const adminUrl = request.nextUrl.clone();
-    adminUrl.pathname = "/admin";
-    return NextResponse.redirect(adminUrl);
-  }
-
+  // Role & active checks are authoritatively enforced in AdminLayout / EmployeeLayout
+  // via React-cached requirePageAuth(), avoiding a duplicate profiles DB roundtrip on every prefetch.
   return supabaseResponse;
 }

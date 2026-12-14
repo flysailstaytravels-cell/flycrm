@@ -4,8 +4,10 @@ import {
   getActivityFeed,
   getAllProfiles,
   getAppSettingsAndStatuses,
+  getDistinctLeadSources,
   getFollowUpsList,
   getGoogleSheetsAdminData,
+  getLeadsForAnalytics,
 } from "@/lib/data/queries";
 import {
   buildEmployeePerformance,
@@ -22,51 +24,44 @@ export default async function AdminOverviewPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  await requirePageAuth("admin");
-  const params = await searchParams;
-  const supabase = await createClient();
+  const [ctx, params, supabase] = await Promise.all([
+    requirePageAuth("admin"),
+    searchParams,
+    createClient(),
+  ]);
 
   const preset = (params.preset as DatePreset) ?? "last_30_days";
   const { from, to } = resolveDateRange(preset, params.from, params.to);
 
-  const [{ settings, statuses }, profiles, followUps, activityLogs, sheetsData] =
-    await Promise.all([
-      getAppSettingsAndStatuses(supabase),
-      getAllProfiles(supabase),
-      getFollowUpsList(supabase, {
-        role: "admin",
-        userId: "",
-        employeeId: params.employee,
-      }),
-      getActivityFeed(supabase, { role: "admin", userId: "", limit: 10 }),
-      getGoogleSheetsAdminData(supabase),
-    ]);
-
-  let leadsQuery = supabase
-    .from("leads")
-    .select(
-      "*, assignee:profiles!leads_assigned_to_fkey(id, full_name, email, is_active)"
-    )
-    .eq("is_archived", false)
-    .order("created_at", { ascending: false });
-
-  if (from) leadsQuery = leadsQuery.gte("created_at", from.toISOString());
-  if (to) leadsQuery = leadsQuery.lte("created_at", to.toISOString());
-  if (params.employee && params.employee !== "all") {
-    leadsQuery = leadsQuery.eq("assigned_to", params.employee);
-  }
-  if (params.source && params.source !== "all") {
-    leadsQuery = leadsQuery.eq("source", params.source);
-  }
-  if (params.status && params.status !== "all") {
-    leadsQuery = leadsQuery.eq("status", params.status);
-  }
-
-  const { data: leadRows } = await leadsQuery;
-  const leads = (leadRows ?? []).map((row) => ({
-    ...row,
-    assignee: Array.isArray(row.assignee) ? row.assignee[0] ?? null : row.assignee,
-  })) as LeadWithAssignee[];
+  const [
+    { settings, statuses },
+    profiles,
+    followUps,
+    activityLogs,
+    sheetsData,
+    leads,
+    cachedSources,
+  ] = await Promise.all([
+    getAppSettingsAndStatuses(supabase),
+    getAllProfiles(supabase),
+    getFollowUpsList(supabase, {
+      role: "admin",
+      userId: ctx.userId,
+      employeeId: params.employee,
+    }),
+    getActivityFeed(supabase, { role: "admin", userId: ctx.userId, limit: 8 }),
+    getGoogleSheetsAdminData(supabase),
+    getLeadsForAnalytics(supabase, {
+      role: "admin",
+      userId: ctx.userId,
+      from: from?.toISOString(),
+      to: to?.toISOString(),
+      employeeId: params.employee,
+      source: params.source,
+      status: params.status,
+    }),
+    getDistinctLeadSources(),
+  ]);
 
   const metrics = calculateOverviewMetrics(leads, followUps, statuses);
   const now = Date.now();
@@ -77,7 +72,10 @@ export default async function AdminOverviewPage({
     (f) => f.status === "Pending" && new Date(f.follow_up_at).getTime() >= now
   );
 
-  const sources = Array.from(new Set(leads.map((l) => l.source))).sort();
+  const sources =
+    cachedSources.length > 0
+      ? cachedSources
+      : Array.from(new Set(leads.map((l) => l.source))).sort();
 
   return (
     <DashboardOverview
@@ -89,7 +87,7 @@ export default async function AdminOverviewPage({
       employeePerf={buildEmployeePerformance(profiles, leads, followUps, statuses)}
       upcomingFollowUps={upcomingFollowUps}
       overdueFollowUps={overdueFollowUps}
-      recentLeads={leads.slice(0, 6)}
+      recentLeads={(leads.slice(0, 6) as LeadWithAssignee[])}
       recentActivity={activityLogs}
       recentSync={sheetsData.syncLogs[0] ?? null}
       statuses={statuses}

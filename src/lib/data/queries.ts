@@ -1,10 +1,18 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  createAdminClient,
+  hasSupabaseSecretKey,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
 import { getDefaultTimezone } from "@/lib/utils/format";
 import type {
   ActivityLog,
   AppSettings,
   FollowUpWithRelations,
   GoogleSheetIntegration,
+  Lead,
   LeadNote,
   LeadStatusConfig,
   LeadStatusHistory,
@@ -14,43 +22,109 @@ import type {
   UserRole,
 } from "@/types/database";
 
-export async function getAppSettingsAndStatuses(supabase: SupabaseClient): Promise<{
-  settings: AppSettings;
-  statuses: LeadStatusConfig[];
-}> {
-  const [{ data: settingsRow }, { data: statusRows }] = await Promise.all([
-    supabase.from("app_settings").select("*").limit(1).maybeSingle(),
-    supabase
-      .from("lead_statuses")
+/**
+ * Lightweight column projection omitting large raw_source_data JSONB blobs
+ * for overview dashboards, reports, employees, and analytics pages.
+ */
+export const LEAD_ANALYTICS_COLUMNS =
+  "id, external_id, name, phone, normalized_phone, email, company, source, campaign, platform, status, assigned_to, assigned_at, created_at, updated_at, last_contacted_at, next_follow_up_at, closed_at, closed_reason, is_archived";
+
+const getCachedConfigFromDb = unstable_cache(
+  async (): Promise<{ settings: AppSettings; statuses: LeadStatusConfig[] }> => {
+    const fallbackSettings: AppSettings = {
+      id: "default",
+      business_name: "FlyCRM",
+      business_timezone: getDefaultTimezone(),
+      follow_up_defaults: { defaultType: "Call", defaultReminderHour: 10 },
+      ui_preferences: { celebrateOnWon: true },
+      updated_by: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    if (!isSupabaseConfigured() || !hasSupabaseSecretKey()) {
+      return { settings: fallbackSettings, statuses: [] };
+    }
+
+    const admin = createAdminClient();
+    const [{ data: settingsRow }, { data: statusRows }] = await Promise.all([
+      admin.from("app_settings").select("*").limit(1).maybeSingle(),
+      admin
+        .from("lead_statuses")
+        .select("*")
+        .order("sort_order", { ascending: true }),
+    ]);
+
+    return {
+      settings: (settingsRow as AppSettings | null) ?? fallbackSettings,
+      statuses: (statusRows as LeadStatusConfig[]) ?? [],
+    };
+  },
+  ["flycrm-app-config"],
+  { revalidate: 60, tags: ["crm-config"] }
+);
+
+export const getAppSettingsAndStatuses = cache(
+  async (
+    supabase: SupabaseClient
+  ): Promise<{ settings: AppSettings; statuses: LeadStatusConfig[] }> => {
+    if (hasSupabaseSecretKey()) {
+      return getCachedConfigFromDb();
+    }
+
+    const [{ data: settingsRow }, { data: statusRows }] = await Promise.all([
+      supabase.from("app_settings").select("*").limit(1).maybeSingle(),
+      supabase
+        .from("lead_statuses")
+        .select("*")
+        .order("sort_order", { ascending: true }),
+    ]);
+
+    const fallbackSettings: AppSettings = {
+      id: "default",
+      business_name: "FlyCRM",
+      business_timezone: getDefaultTimezone(),
+      follow_up_defaults: { defaultType: "Call", defaultReminderHour: 10 },
+      ui_preferences: { celebrateOnWon: true },
+      updated_by: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    return {
+      settings: (settingsRow as AppSettings | null) ?? fallbackSettings,
+      statuses: (statusRows as LeadStatusConfig[]) ?? [],
+    };
+  }
+);
+
+export const getDistinctLeadSources = unstable_cache(
+  async (): Promise<string[]> => {
+    if (!isSupabaseConfigured() || !hasSupabaseSecretKey()) return [];
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("leads")
+      .select("source")
+      .eq("is_archived", false)
+      .limit(2000);
+    return Array.from(
+      new Set((data ?? []).map((r) => r.source).filter(Boolean))
+    ).sort();
+  },
+  ["flycrm-distinct-sources"],
+  { revalidate: 60, tags: ["lead-sources"] }
+);
+
+export const getAllProfiles = cache(
+  async (supabase: SupabaseClient): Promise<Profile[]> => {
+    const { data } = await supabase
+      .from("profiles")
       .select("*")
-      .order("sort_order", { ascending: true }),
-  ]);
-
-  const fallbackSettings: AppSettings = {
-    id: "default",
-    business_name: "FlyCRM",
-    business_timezone: getDefaultTimezone(),
-    follow_up_defaults: { defaultType: "Call", defaultReminderHour: 10 },
-    ui_preferences: { celebrateOnWon: true },
-    updated_by: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
-
-  return {
-    settings: (settingsRow as AppSettings | null) ?? fallbackSettings,
-    statuses: (statusRows as LeadStatusConfig[]) ?? [],
-  };
-}
-
-export async function getAllProfiles(supabase: SupabaseClient): Promise<Profile[]> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .order("role", { ascending: true })
-    .order("full_name", { ascending: true });
-  return (data as Profile[]) ?? [];
-}
+      .order("role", { ascending: true })
+      .order("full_name", { ascending: true });
+    return (data as Profile[]) ?? [];
+  }
+);
 
 export interface LeadFilterParams {
   role: UserRole;
@@ -147,6 +221,62 @@ export async function getLeadsList(
   })) as LeadWithAssignee[];
 
   return { leads, totalCount: count ?? 0 };
+}
+
+export async function getCalendarLeadOptions(
+  supabase: SupabaseClient,
+  params: { role: UserRole; userId: string }
+): Promise<LeadWithAssignee[]> {
+  let query = supabase
+    .from("leads")
+    .select("id, name, phone, source, status, assigned_to")
+    .eq("is_archived", false)
+    .order("created_at", { ascending: false })
+    .limit(150);
+
+  if (params.role !== "admin") {
+    query = query.eq("assigned_to", params.userId);
+  }
+
+  const { data } = await query;
+  return (data as LeadWithAssignee[]) ?? [];
+}
+
+export async function getLeadsForAnalytics(
+  supabase: SupabaseClient,
+  params: {
+    role: UserRole;
+    userId: string;
+    from?: string;
+    to?: string;
+    employeeId?: string;
+    source?: string;
+    status?: string;
+  }
+): Promise<Lead[]> {
+  let query = supabase
+    .from("leads")
+    .select(LEAD_ANALYTICS_COLUMNS)
+    .eq("is_archived", false)
+    .order("created_at", { ascending: false });
+
+  if (params.role !== "admin") {
+    query = query.eq("assigned_to", params.userId);
+  } else if (params.employeeId && params.employeeId !== "all") {
+    query = query.eq("assigned_to", params.employeeId);
+  }
+
+  if (params.from) query = query.gte("created_at", params.from);
+  if (params.to) query = query.lte("created_at", params.to);
+  if (params.source && params.source !== "all") {
+    query = query.eq("source", params.source);
+  }
+  if (params.status && params.status !== "all") {
+    query = query.eq("status", params.status);
+  }
+
+  const { data } = await query;
+  return (data as Lead[]) ?? [];
 }
 
 export async function getLeadDetail(
@@ -317,7 +447,7 @@ export async function getGoogleSheetsAdminData(supabase: SupabaseClient): Promis
       .from("sync_logs")
       .select("*")
       .order("started_at", { ascending: false })
-      .limit(25),
+      .limit(10),
   ]);
 
   return {

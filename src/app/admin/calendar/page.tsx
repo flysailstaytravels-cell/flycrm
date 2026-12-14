@@ -3,24 +3,26 @@ import { createClient } from "@/lib/supabase/server";
 import {
   getAllProfiles,
   getAppSettingsAndStatuses,
+  getCalendarLeadOptions,
+  getDistinctLeadSources,
   getFollowUpsList,
-  getLeadsList,
 } from "@/lib/data/queries";
 import { FollowUpCalendar } from "@/components/calendar/FollowUpCalendar";
 
 export default async function AdminCalendarPage() {
-  const ctx = await requirePageAuth("admin");
-  const supabase = await createClient();
+  const [ctx, supabase] = await Promise.all([
+    requirePageAuth("admin"),
+    createClient(),
+  ]);
 
-  const [{ settings, statuses }, profiles, followUps, { leads }] =
+  const [{ settings, statuses }, profiles, followUps, leads, sources] =
     await Promise.all([
       getAppSettingsAndStatuses(supabase),
       getAllProfiles(supabase),
       getFollowUpsList(supabase, { role: "admin", userId: ctx.userId }),
-      getLeadsList(supabase, { role: "admin", userId: ctx.userId, pageSize: 100 }),
+      getCalendarLeadOptions(supabase, { role: "admin", userId: ctx.userId }),
+      getDistinctLeadSources(),
     ]);
-
-  const sources = Array.from(new Set(leads.map((l) => l.source))).sort();
 
   return (
     <FollowUpCalendar

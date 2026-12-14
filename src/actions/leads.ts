@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   createAdminClient,
   createClient,
@@ -36,6 +36,7 @@ import type {
 } from "@/types/database";
 
 function revalidateLeadPaths(leadId?: string) {
+  revalidateTag("lead-sources");
   revalidatePath("/admin");
   revalidatePath("/admin/leads");
   revalidatePath("/admin/reports");

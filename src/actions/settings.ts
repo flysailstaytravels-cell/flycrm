@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireActionAuth } from "@/lib/auth/session";
 import { canManageSettings } from "@/lib/permissions/guards";
@@ -67,6 +67,7 @@ export async function saveAppSettingsAction(
       summary: `Updated CRM settings (timezone: ${input.businessTimezone})`,
     });
 
+    revalidateTag("crm-config");
     revalidatePath("/admin");
     revalidatePath("/admin/settings");
     revalidatePath("/employee");
@@ -138,6 +139,7 @@ export async function saveLeadStatusConfigAction(
       summary: `Configured lead status '${data.name}'`,
     });
 
+    revalidateTag("crm-config");
     revalidatePath("/admin/settings");
     revalidatePath("/admin/leads");
     revalidatePath("/employee/leads");

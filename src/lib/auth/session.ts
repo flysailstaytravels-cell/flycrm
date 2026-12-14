@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { AuthorizationError } from "@/lib/permissions/guards";
@@ -10,9 +11,9 @@ export interface AuthContext {
 
 /**
  * Fetches the authenticated user's profile from Supabase.
- * Returns null if unauthenticated or Supabase is not configured.
+ * Deduplicated per server request via React.cache so layout + page share one lookup.
  */
-export async function getAuthContext(): Promise<AuthContext | null> {
+export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
@@ -35,7 +36,7 @@ export async function getAuthContext(): Promise<AuthContext | null> {
     userId: user.id,
     profile: profile as Profile,
   };
-}
+});
 
 /**
  * Server Component guard: ensures user is signed in, active, and optionally has a specific role.

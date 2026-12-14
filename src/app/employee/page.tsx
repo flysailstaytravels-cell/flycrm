@@ -4,6 +4,7 @@ import {
   getActivityFeed,
   getAppSettingsAndStatuses,
   getFollowUpsList,
+  getLeadsForAnalytics,
 } from "@/lib/data/queries";
 import {
   calculateOverviewMetrics,
@@ -19,31 +20,27 @@ export default async function EmployeeDashboardPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const ctx = await requirePageAuth("employee");
-  const params = await searchParams;
-  const supabase = await createClient();
+  const [ctx, params, supabase] = await Promise.all([
+    requirePageAuth("employee"),
+    searchParams,
+    createClient(),
+  ]);
 
   const preset = (params.preset as DatePreset) ?? "last_30_days";
   const { from, to } = resolveDateRange(preset, params.from, params.to);
 
-  const [{ settings, statuses }, followUps, activityLogs] = await Promise.all([
-    getAppSettingsAndStatuses(supabase),
-    getFollowUpsList(supabase, { role: "employee", userId: ctx.userId }),
-    getActivityFeed(supabase, { role: "employee", userId: ctx.userId, limit: 10 }),
-  ]);
-
-  let leadsQuery = supabase
-    .from("leads")
-    .select("*")
-    .eq("assigned_to", ctx.userId)
-    .eq("is_archived", false)
-    .order("created_at", { ascending: false });
-
-  if (from) leadsQuery = leadsQuery.gte("created_at", from.toISOString());
-  if (to) leadsQuery = leadsQuery.lte("created_at", to.toISOString());
-
-  const { data: leadRows } = await leadsQuery;
-  const leads = (leadRows ?? []) as LeadWithAssignee[];
+  const [{ settings, statuses }, followUps, activityLogs, leads] =
+    await Promise.all([
+      getAppSettingsAndStatuses(supabase),
+      getFollowUpsList(supabase, { role: "employee", userId: ctx.userId }),
+      getActivityFeed(supabase, { role: "employee", userId: ctx.userId, limit: 8 }),
+      getLeadsForAnalytics(supabase, {
+        role: "employee",
+        userId: ctx.userId,
+        from: from?.toISOString(),
+        to: to?.toISOString(),
+      }),
+    ]);
 
   const metrics = calculateOverviewMetrics(leads, followUps, statuses);
   const now = Date.now();
@@ -64,7 +61,7 @@ export default async function EmployeeDashboardPage({
       employeePerf={[]}
       upcomingFollowUps={upcomingFollowUps}
       overdueFollowUps={overdueFollowUps}
-      recentLeads={leads.slice(0, 6)}
+      recentLeads={(leads.slice(0, 6) as LeadWithAssignee[])}
       recentActivity={activityLogs}
       recentSync={null}
       statuses={statuses}

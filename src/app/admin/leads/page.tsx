@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   getAllProfiles,
   getAppSettingsAndStatuses,
+  getDistinctLeadSources,
   getLeadsList,
 } from "@/lib/data/queries";
 import { resolveDateRange, type DatePreset } from "@/lib/utils/format";
@@ -13,16 +14,18 @@ export default async function AdminLeadsPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const ctx = await requirePageAuth("admin");
-  const params = await searchParams;
-  const supabase = await createClient();
+  const [ctx, params, supabase] = await Promise.all([
+    requirePageAuth("admin"),
+    searchParams,
+    createClient(),
+  ]);
 
   const page = Math.max(1, Number(params.page ?? 1));
   const pageSize = 25;
   const preset = (params.preset as DatePreset) ?? "all";
   const { from, to } = resolveDateRange(preset, params.from, params.to);
 
-  const [{ settings, statuses }, profiles, { leads, totalCount }, { data: sourceRows }] =
+  const [{ settings, statuses }, profiles, { leads, totalCount }, sources] =
     await Promise.all([
       getAppSettingsAndStatuses(supabase),
       getAllProfiles(supabase),
@@ -40,12 +43,8 @@ export default async function AdminLeadsPage({
         pageSize,
         includeArchived: params.archived === "true",
       }),
-      supabase.from("leads").select("source").limit(1000),
+      getDistinctLeadSources(),
     ]);
-
-  const sources = Array.from(
-    new Set((sourceRows ?? []).map((r) => r.source).filter(Boolean))
-  ).sort();
 
   return (
     <LeadsWorkspace
