@@ -661,42 +661,59 @@ export function HomeLanding({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="rounded-3xl bg-[#16161a] border border-white/10 p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              transition={{ duration: 0.22 }}
+              className="relative rounded-3xl overflow-hidden border border-white/10 min-h-[420px] sm:min-h-[460px] flex items-end lg:items-center bg-[#121215]"
             >
-              <div className="lg:col-span-7 space-y-4">
-                <span className="font-mono text-xs text-[#ea00ff] font-bold tracking-widest uppercase">
-                  MODULE {currentModule.code}
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] leading-tight">
-                  {currentModule.headline}
-                </h3>
-                <p className="text-sm sm:text-base text-white/70 leading-relaxed max-w-xl">
-                  {currentModule.body}
-                </p>
-              </div>
+              <Image
+                src="/images/workflow-studio.jpg"
+                alt="Sales lead reviewing follow-ups on a tablet in evening studio"
+                fill
+                sizes="(max-width: 1380px) 100vw, 1380px"
+                className="object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
 
-              <div className="lg:col-span-5 grid grid-cols-1 gap-3">
-                {currentModule.metrics.map((m) => (
-                  <div
-                    key={m.k}
-                    className="rounded-2xl bg-black/50 border border-white/10 px-5 py-4 flex items-center justify-between"
-                  >
-                    <span className="font-mono text-[11px] tracking-widest text-white/55 uppercase">
-                      {m.k}
-                    </span>
-                    <span className="text-sm font-bold text-white">{m.v}</span>
-                  </div>
-                ))}
+              <div className="relative z-10 w-full p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+                <div className="lg:col-span-6 space-y-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[10px] font-bold tracking-widest uppercase">
+                    MODULE {currentModule.code}
+                  </span>
+                  <h3 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-[1.02] text-white">
+                    {currentModule.headline}
+                  </h3>
+                  <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-lg">
+                    {currentModule.body}
+                  </p>
+                </div>
+
+                <div className="lg:col-span-6 flex flex-col items-start lg:items-end justify-end gap-2.5">
+                  {currentModule.metrics.map((m, idx) => (
+                    <div
+                      key={m.k}
+                      className={cn(
+                        "rounded-2xl px-4 py-3 border backdrop-blur-md flex items-center justify-between gap-6 w-full max-w-[300px] shadow-xl",
+                        idx === 0
+                          ? "bg-[#6b39f4]/90 border-white/20 text-white"
+                          : "bg-black/65 border-white/15 text-white"
+                      )}
+                    >
+                      <span className="font-mono text-[10px] tracking-widest text-white/75 uppercase">
+                        {m.k}
+                      </span>
+                      <span className="text-xs font-bold text-white">{m.v}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
       </section>
 
-      {/* Section 4: Role Portals (Admin & Employee) */}
+      {/* Section 4: Featured Editorial Portal Banner + Role Cards */}
       <section id="portals" className="bg-[#f5f5f7] text-black py-20 sm:py-24">
-        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 space-y-10">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase text-[#6b39f4]">
@@ -723,6 +740,45 @@ export function HomeLanding({
                   {r}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* Full-Bleed Featured Editorial Portal Image */}
+          <div className="relative rounded-3xl overflow-hidden min-h-[380px] sm:min-h-[430px] border border-neutral-200 shadow-xl flex items-center">
+            <Image
+              src="/images/portal-desk.jpg"
+              alt="Sales specialist talking with a lead on a wireless headset by a sunlit studio window"
+              fill
+              sizes="(max-width: 1380px) 100vw, 1380px"
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
+
+            <div className="relative z-10 p-7 sm:p-12 max-w-xl text-white space-y-5">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#80ff2e] text-black font-mono text-[10px] font-bold tracking-widest uppercase">
+                {previewRole === "admin" ? "ADMIN COMMAND CENTER" : "EMPLOYEE SALES DESK"}
+              </span>
+              <h3 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-[1.0]">
+                {previewRole === "admin"
+                  ? "See every tab, agent, and conversion rate."
+                  : "Focus only on the leads assigned to you."}
+              </h3>
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+                {previewRole === "admin"
+                  ? "Assign leads in bulk, audit team activity logs, and sync all 8 destination worksheets in seconds."
+                  : "Log internal CRM notes, manage daily callback queues, and celebrate every Won deal."}
+              </p>
+              <Link
+                href={
+                  sessionRole
+                    ? dashboardHref
+                    : "/login"
+                }
+                className="inline-flex items-center gap-2 bg-[#ea00ff] hover:bg-[#d500e8] text-white font-mono text-xs font-bold uppercase tracking-wider px-7 py-3.5 rounded-full shadow-lg transition"
+              >
+                {previewRole === "admin" ? "ADMIN LOGIN" : "EMPLOYEE LOGIN"}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
 
