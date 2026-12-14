@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = new Set([
+  "/",
   "/login",
   "/register",
   "/forgot-password",
@@ -24,14 +25,14 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  // If Supabase env is not yet configured, allow /login to render a clear setup guide
+  // If Supabase env is not yet configured, allow /, /login, and /register
   if (
     !url ||
     !publishableKey ||
     url.includes("your-project-ref") ||
     publishableKey.includes("your-publishable-key")
   ) {
-    if (pathname !== "/login" && pathname !== "/register") {
+    if (pathname !== "/" && pathname !== "/login" && pathname !== "/register") {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
       return NextResponse.redirect(redirectUrl);
@@ -94,9 +95,8 @@ export async function updateSession(request: NextRequest) {
 
   const homePath = profile.role === "admin" ? "/admin" : "/employee";
 
-  // Redirect authenticated active users away from login, register, or root to their dashboard
+  // Redirect authenticated active users away from login, register, or disabled to their dashboard
   if (
-    pathname === "/" ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/disabled"
