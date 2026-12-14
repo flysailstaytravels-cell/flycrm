@@ -390,7 +390,7 @@ export function HomeLanding({
             </h1>
 
             <p className="text-base sm:text-lg text-white/85 max-w-md leading-relaxed font-normal">
-              Sync multi-tab Google Sheets, assign leads to your team, manage
+              Assign leads to your team, manage
               calendar follow-ups, and close deals faster from one calm workspace.
             </p>
 
