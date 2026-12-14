@@ -1,21 +1,28 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   KeyRound,
   Lock,
   Mail,
   Phone,
+  RefreshCw,
   ShieldCheck,
   User,
   Users,
 } from "lucide-react";
-import { registerAction } from "@/actions/auth";
+import {
+  registerAction,
+  resendRegistrationOtpAction,
+  verifyRegistrationOtpAction,
+} from "@/actions/auth";
 import { Button, Card, Input } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils/cn";
 import type { UserRole } from "@/types/database";
@@ -24,6 +31,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [step, setStep] = useState<"details" | "otp">("details");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [cooldown, setCooldown] = useState(0);
 
   const [role, setRole] = useState<UserRole>("employee");
   const [fullName, setFullName] = useState("");
@@ -33,9 +46,16 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [adminPasskey, setAdminPasskey] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  function handleSubmitDetails(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     startTransition(async () => {
       const res = await registerAction({
         fullName,
@@ -52,8 +72,46 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
         return;
       }
 
+      setPendingEmail(res.data.email);
+      setOtp("");
+      setCooldown(60);
+      setNotice(`Verification code sent to ${res.data.email}`);
+      setStep("otp");
+    });
+  }
+
+  function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    startTransition(async () => {
+      const res = await verifyRegistrationOtpAction({
+        email: pendingEmail,
+        otp: otp.replace(/\D/g, ""),
+      });
+
+      if (!res.success || !res.data) {
+        setError(res.error ?? "OTP verification failed.");
+        return;
+      }
+
       router.push(res.data.redirectTo);
       router.refresh();
+    });
+  }
+
+  function handleResendOtp() {
+    if (cooldown > 0 || isPending) return;
+    setError(null);
+    setNotice(null);
+    startTransition(async () => {
+      const res = await resendRegistrationOtpAction({ email: pendingEmail });
+      if (!res.success) {
+        setError(res.error ?? "Could not resend verification code.");
+        return;
+      }
+      setCooldown(60);
+      setNotice(`A new verification code was sent to ${pendingEmail}`);
     });
   }
 
@@ -67,13 +125,15 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
       <Card className="p-8 border-neutral-200 shadow-sm">
         <div className="mb-6">
           <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-[#6b39f4]">
-            ACCOUNT REGISTRATION
+            {step === "otp" ? "EMAIL OTP VERIFICATION" : "ACCOUNT REGISTRATION"}
           </span>
           <h1 className="text-2xl font-black tracking-[-0.03em] text-neutral-950 mt-1">
-            Create FlyCRM Profile
+            {step === "otp" ? "Verify Your Email" : "Create FlyCRM Profile"}
           </h1>
           <p className="text-xs text-neutral-500 mt-1">
-            Register as an Employee or Admin
+            {step === "otp"
+              ? `Enter the verification code sent via Supabase to ${pendingEmail}`
+              : "Register as an Employee or Admin"}
           </p>
         </div>
 
@@ -87,6 +147,13 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
           </div>
         ) : null}
 
+        {notice ? (
+          <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-start gap-2 text-xs text-emerald-800">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{notice}</span>
+          </div>
+        ) : null}
+
         {error ? (
           <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-start gap-2 text-xs text-rose-700">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -94,7 +161,81 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {step === "otp" ? (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div className="rounded-xl bg-neutral-50 border border-neutral-200/80 p-3.5 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="text-neutral-500 block">Registering as</span>
+                <span className="font-bold text-neutral-950 capitalize">
+                  {role} • {fullName}
+                </span>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-[#0c0c0e] text-white font-mono text-[10px] font-bold uppercase">
+                Pending OTP
+              </span>
+            </div>
+
+            <div>
+              <label
+                htmlFor="otpCode"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
+              >
+                Email Verification Code *
+              </label>
+              <Input
+                id="otpCode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                placeholder="••••••"
+                className="h-13 text-center font-mono text-2xl font-black tracking-[0.45em]"
+              />
+              <p className="text-[11px] text-neutral-500 mt-1.5">
+                Check your inbox or spam folder for the verification code sent to{" "}
+                <span className="font-semibold text-neutral-800">{pendingEmail}</span>.
+              </p>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={isPending || otp.length < 6}
+              className="w-full h-11"
+            >
+              {isPending ? "Verifying OTP..." : "Verify & Complete Registration"}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+
+            <div className="flex items-center justify-between pt-1 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("details");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="inline-flex items-center gap-1 font-medium text-neutral-500 hover:text-neutral-950 transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Edit details
+              </button>
+
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={cooldown > 0 || isPending}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#6b39f4] hover:text-[#5625d6] disabled:text-neutral-400 transition cursor-pointer disabled:cursor-not-allowed"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend OTP"}
+              </button>
+            </div>
+          </form>
+        ) : (
+        <form onSubmit={handleSubmitDetails} className="space-y-4">
           {/* Role selector */}
           <div>
             <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
@@ -297,11 +438,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
 
           <Button type="submit" disabled={isPending} className="w-full h-11">
             {isPending
-              ? "Creating profile..."
-              : `Register as ${role === "admin" ? "Admin" : "Employee"}`}
+              ? "Sending OTP to email..."
+              : `Continue as ${role === "admin" ? "Admin" : "Employee"}`}
             <ArrowRight className="w-4 h-4" />
           </Button>
         </form>
+        )}
 
         <p className="mt-6 text-center text-xs text-neutral-500">
           Already have a profile?{" "}

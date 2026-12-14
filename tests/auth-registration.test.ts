@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { verifyAdminPasskey } from "@/lib/auth/passkey";
-import { registerSchema } from "@/lib/validations/schemas";
+import {
+  signPendingRegistration,
+  verifyPendingRegistration,
+} from "@/lib/auth/pending-registration";
+import {
+  registerSchema,
+  verifyRegistrationOtpSchema,
+} from "@/lib/validations/schemas";
 
 describe("Admin & Employee Registration Validation & Passkey", () => {
   it("verifies admin passkey in constant time and rejects invalid passkeys", () => {
@@ -43,5 +50,74 @@ describe("Admin & Employee Registration Validation & Passkey", () => {
       adminPasskey: "FLYUM27",
     });
     expect(withPasskey.success).toBe(true);
+  });
+
+  it("validates 6 to 8 digit email OTP tokens cleanly", () => {
+    expect(
+      verifyRegistrationOtpSchema.safeParse({
+        email: "sam@company.com",
+        otp: "123456",
+      }).success
+    ).toBe(true);
+
+    expect(
+      verifyRegistrationOtpSchema.safeParse({
+        email: "sam@company.com",
+        otp: "12345678",
+      }).success
+    ).toBe(true);
+
+    expect(
+      verifyRegistrationOtpSchema.safeParse({
+        email: "sam@company.com",
+        otp: "12ab56",
+      }).success
+    ).toBe(false);
+
+    expect(
+      verifyRegistrationOtpSchema.safeParse({
+        email: "sam@company.com",
+        otp: "123",
+      }).success
+    ).toBe(false);
+  });
+
+  it("signs and verifies pending registration tokens while rejecting tampered or expired tokens", () => {
+    const secret = "test-signing-secret";
+    const token = signPendingRegistration(
+      {
+        userId: "user-123",
+        email: "alex@company.com",
+        fullName: "Alex Admin",
+        phone: null,
+        role: "admin",
+      },
+      60_000,
+      secret
+    );
+    expect(token).toBeTruthy();
+
+    const verified = verifyPendingRegistration(token, secret);
+    expect(verified).not.toBeNull();
+    expect(verified?.role).toBe("admin");
+    expect(verified?.email).toBe("alex@company.com");
+
+    // Tampered token must fail
+    const tampered = `${token}x`;
+    expect(verifyPendingRegistration(tampered, secret)).toBeNull();
+
+    // Expired token must fail
+    const expired = signPendingRegistration(
+      {
+        userId: "user-123",
+        email: "alex@company.com",
+        fullName: "Alex Admin",
+        phone: null,
+        role: "admin",
+      },
+      -1000,
+      secret
+    );
+    expect(verifyPendingRegistration(expired, secret)).toBeNull();
   });
 });

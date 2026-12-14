@@ -10,7 +10,7 @@ export default function RegisterPage() {
   return (
     <AuthSplitShell
       headline="Join your team's sales workspace."
-      subcopy="Create an Employee profile to manage assigned leads and follow-ups, or register as an Admin with your team passkey."
+      subcopy="Create an Employee profile to manage assigned leads, or register as an Admin with your team passkey — verified via Supabase email OTP."
     >
       <RegisterForm supabaseReady={ready} />
     </AuthSplitShell>

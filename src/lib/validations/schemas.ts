@@ -45,6 +45,18 @@ export const registerSchema = z
     path: ["adminPasskey"],
   });
 
+export const verifyRegistrationOtpSchema = z.object({
+  email: z.string().trim().email("Enter a valid work email address"),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6,8}$/, "Enter the verification code sent to your email"),
+});
+
+export const resendRegistrationOtpSchema = z.object({
+  email: z.string().trim().email("Enter a valid work email address"),
+});
+
 export const createLeadSchema = z.object({
   name: z.string().trim().min(1, "Lead name is required").max(160),
   phone: z
