@@ -30,8 +30,10 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6 max-w-xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
+          My Profile
+        </h1>
+        <p className="text-sm text-neutral-500 mt-0.5">
           Manage your display name and contact phone number.
         </p>
       </div>

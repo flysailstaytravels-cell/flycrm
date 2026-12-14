@@ -119,8 +119,10 @@ export function SettingsManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">CRM Settings</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
+          CRM Settings
+        </h1>
+        <p className="text-sm text-neutral-500 mt-0.5">
           Configure workspace timezone, follow-up defaults, and lead pipeline statuses.
         </p>
       </div>

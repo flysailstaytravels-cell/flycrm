@@ -54,10 +54,10 @@ export function ActivityFeedView({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
             {role === "admin" ? "Global Activity Logs" : "My Activity History"}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-neutral-500 mt-0.5">
             Append-only audit trail of CRM updates, status transitions, and follow-ups.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function ActivityFeedView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="bg-neutral-50 border-b border-neutral-200 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">Actor</th>
                   <th className="py-3 px-4">Action</th>

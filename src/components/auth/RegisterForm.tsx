@@ -64,28 +64,17 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
       transition={{ duration: 0.25 }}
       className="w-full max-w-md"
     >
-      <Card className="p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-sm">
-            <svg
-              viewBox="0 0 24 24"
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M22 2L11 13" />
-              <path d="M22 2L15 22l-4-9-9-4 20-7z" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Create FlyCRM Profile</h1>
-            <p className="text-xs text-slate-500">
-              Register as an Employee or Admin
-            </p>
-          </div>
+      <Card className="p-8 border-neutral-200 shadow-sm">
+        <div className="mb-6">
+          <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-[#6b39f4]">
+            ACCOUNT REGISTRATION
+          </span>
+          <h1 className="text-2xl font-black tracking-[-0.03em] text-neutral-950 mt-1">
+            Create FlyCRM Profile
+          </h1>
+          <p className="text-xs text-neutral-500 mt-1">
+            Register as an Employee or Admin
+          </p>
         </div>
 
         {!supabaseReady ? (
@@ -108,7 +97,7 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Role selector */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
               Account Profile Type
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -118,16 +107,26 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
                 className={cn(
                   "p-3 rounded-xl border text-left transition cursor-pointer",
                   role === "employee"
-                    ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
-                    : "border-slate-200 hover:bg-slate-50"
+                    ? "border-[#0c0c0e] bg-[#0c0c0e] text-white"
+                    : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
                 )}
               >
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Users className="w-4 h-4 text-indigo-600" />
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <Users
+                    className={cn(
+                      "w-4 h-4",
+                      role === "employee" ? "text-[#80ff2e]" : "text-neutral-600"
+                    )}
+                  />
                   Employee
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Assigned leads &amp; follow-ups
+                <p
+                  className={cn(
+                    "text-[11px] mt-1",
+                    role === "employee" ? "text-white/70" : "text-neutral-500"
+                  )}
+                >
+                  Assigned leads &amp; calls
                 </p>
               </button>
 
@@ -137,15 +136,25 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
                 className={cn(
                   "p-3 rounded-xl border text-left transition cursor-pointer",
                   role === "admin"
-                    ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
-                    : "border-slate-200 hover:bg-slate-50"
+                    ? "border-[#0c0c0e] bg-[#0c0c0e] text-white"
+                    : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
                 )}
               >
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <ShieldCheck
+                    className={cn(
+                      "w-4 h-4",
+                      role === "admin" ? "text-[#80ff2e]" : "text-neutral-600"
+                    )}
+                  />
                   Admin
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p
+                  className={cn(
+                    "text-[11px] mt-1",
+                    role === "admin" ? "text-white/70" : "text-neutral-500"
+                  )}
+                >
                   Requires Admin Passkey
                 </p>
               </button>
@@ -155,12 +164,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
           <div>
             <label
               htmlFor="fullName"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
             >
               Full Name *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 id="fullName"
                 required
@@ -176,12 +185,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
               >
                 Work Email *
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   id="email"
                   type="email"
@@ -197,12 +206,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
             <div>
               <label
                 htmlFor="phone"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
               >
-                Phone (Optional)
+                Phone
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   id="phone"
                   value={phone}
@@ -218,12 +227,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
               >
                 Password *
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   id="password"
                   type="password"
@@ -240,12 +249,12 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
               >
-                Confirm Password *
+                Confirm *
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   id="confirmPassword"
                   type="password"
@@ -253,7 +262,7 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
                   minLength={8}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
+                  placeholder="Repeat"
                   className="pl-9"
                 />
               </div>
@@ -261,15 +270,15 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
           </div>
 
           {role === "admin" ? (
-            <div className="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-1.5">
+            <div className="rounded-xl bg-[#6b39f4]/6 border border-[#6b39f4]/25 p-3.5 space-y-1.5">
               <label
                 htmlFor="adminPasskey"
-                className="block text-xs font-semibold text-indigo-900"
+                className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#6b39f4]"
               >
                 Admin Registration Passkey *
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-indigo-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#6b39f4] absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   id="adminPasskey"
                   type="password"
@@ -280,23 +289,25 @@ export function RegisterForm({ supabaseReady }: { supabaseReady: boolean }) {
                   className="pl-9 bg-white"
                 />
               </div>
-              <p className="text-[11px] text-indigo-700">
+              <p className="text-[11px] text-neutral-500">
                 Passkey is verified strictly on the server.
               </p>
             </div>
           ) : null}
 
-          <Button type="submit" disabled={isPending} className="w-full h-10">
-            {isPending ? "Creating profile..." : `Register as ${role === "admin" ? "Admin" : "Employee"}`}
+          <Button type="submit" disabled={isPending} className="w-full h-11">
+            {isPending
+              ? "Creating profile..."
+              : `Register as ${role === "admin" ? "Admin" : "Employee"}`}
             <ArrowRight className="w-4 h-4" />
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-neutral-500">
           Already have a profile?{" "}
           <Link
             href="/login"
-            className="font-semibold text-indigo-600 hover:text-indigo-700"
+            className="font-bold text-neutral-950 hover:text-[#6b39f4] transition"
           >
             Sign in
           </Link>

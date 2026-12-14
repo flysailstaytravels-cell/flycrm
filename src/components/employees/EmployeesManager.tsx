@@ -76,8 +76,10 @@ export function EmployeesManager({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Team & Employees</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
+            Team &amp; Employees
+          </h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
             Manage employee access, active status, and lead conversion performance.
           </p>
         </div>
@@ -91,7 +93,7 @@ export function EmployeesManager({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="bg-neutral-50 border-b border-neutral-200 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500">
                 <th className="py-3 px-4">Member</th>
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Status</th>

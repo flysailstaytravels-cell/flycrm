@@ -4,6 +4,7 @@ import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { resetPasswordAction } from "@/actions/auth";
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
 import { Button, Card, Input } from "@/components/ui/primitives";
 
 export default function ResetPasswordPage() {
@@ -24,10 +25,15 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#f6f7fb]">
-      <Card className="w-full max-w-md p-8">
-        <h1 className="text-xl font-bold text-slate-900">Choose a new password</h1>
-        <p className="text-xs text-slate-500 mt-1 mb-6">
+    <AuthSplitShell
+      headline="Secure your workspace."
+      subcopy="Choose a strong password of at least 8 characters to finish recovering your FlyCRM account."
+    >
+      <Card className="w-full max-w-md p-8 border-neutral-200 shadow-sm">
+        <h1 className="text-2xl font-black tracking-[-0.03em] text-neutral-950">
+          Choose a new password
+        </h1>
+        <p className="text-xs text-neutral-500 mt-1 mb-6">
           Use at least 8 characters for strong account security.
         </p>
 
@@ -39,11 +45,14 @@ export default function ResetPasswordPage() {
 
         <form action={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label
+              htmlFor="password"
+              className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
+            >
               New Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 id="password"
                 name="password"
@@ -58,12 +67,12 @@ export default function ResetPasswordPage() {
           <div>
             <label
               htmlFor="confirmPassword"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5"
             >
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 id="confirmPassword"
                 name="confirmPassword"
@@ -75,11 +84,11 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          <Button type="submit" disabled={isPending} className="w-full">
+          <Button type="submit" disabled={isPending} className="w-full h-11">
             {isPending ? "Updating..." : "Update password"}
           </Button>
         </form>
       </Card>
-    </div>
+    </AuthSplitShell>
   );
 }

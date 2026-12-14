@@ -194,10 +194,10 @@ export function FollowUpCalendar({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
             {role === "admin" ? "Lead Follow-up Calendar" : "My Follow-up Calendar"}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-neutral-500 mt-0.5">
             Month, week, day, and agenda views synchronized with Supabase.
           </p>
         </div>

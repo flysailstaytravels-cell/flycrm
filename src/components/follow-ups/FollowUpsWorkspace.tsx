@@ -151,16 +151,16 @@ export function FollowUpsWorkspace({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
           {role === "admin" ? "Follow-ups Queue" : "My Follow-ups"}
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-neutral-500 mt-0.5">
           Track overdue, today&apos;s, upcoming, and recently completed follow-ups.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="inline-flex flex-wrap gap-1.5 bg-neutral-100 p-1.5 rounded-full border border-neutral-200/80">
         {tabs.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -168,10 +168,10 @@ export function FollowUpsWorkspace({
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-[#0c0c0e] text-white shadow-2xs"
+                  : "text-neutral-600 hover:text-black hover:bg-white"
               }`}
             >
               {tab.warn && tab.count > 0 && !active ? (
@@ -179,12 +179,12 @@ export function FollowUpsWorkspace({
               ) : null}
               <span>{tab.label}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${
                   active
                     ? "bg-white/20 text-white"
                     : tab.warn && tab.count > 0
                     ? "bg-amber-100 text-amber-800"
-                    : "bg-slate-100 text-slate-600"
+                    : "bg-neutral-200/70 text-neutral-700"
                 }`}
               >
                 {tab.count}

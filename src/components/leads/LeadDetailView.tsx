@@ -310,7 +310,9 @@ export function LeadDetailView({
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-slate-900">{lead.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
+                {lead.name}
+              </h1>
               <StatusBadge status={lead.status} color={statusColor} />
               {lead.is_archived ? (
                 <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">

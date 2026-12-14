@@ -53,14 +53,14 @@ export function WonCelebration({
             transition={{ duration: 0.22 }}
             className="relative z-10 w-full max-w-md bg-white rounded-3xl border border-emerald-200 shadow-2xl p-8 text-center"
           >
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mb-4">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-[#0c0c0e] text-[#80ff2e] flex items-center justify-center mb-4">
               <Award className="w-8 h-8" />
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#80ff2e]/25 text-neutral-950 font-mono text-[11px] font-bold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               Deal Closed
             </div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-2xl font-black tracking-tight text-neutral-950">
               Congratulations! You closed this lead.
             </h2>
             <p className="text-sm text-slate-600 mt-2">

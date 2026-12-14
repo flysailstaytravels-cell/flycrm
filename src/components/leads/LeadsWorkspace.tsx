@@ -348,11 +348,11 @@ export function LeadsWorkspace({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
             {role === "admin" ? "All Leads" : "My Assigned Leads"}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            <span className="font-semibold text-slate-700">{totalCount}</span>{" "}
+          <p className="text-sm text-neutral-500 mt-0.5">
+            <span className="font-bold text-neutral-900">{totalCount}</span>{" "}
             {totalCount === 1 ? "lead" : "leads"} matching current filters
           </p>
         </div>
@@ -571,7 +571,7 @@ export function LeadsWorkspace({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-neutral-200 bg-neutral-50 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500">
                   {role === "admin" ? (
                     <th className="py-3 pl-4 pr-2 w-9">
                       <input
@@ -615,7 +615,7 @@ export function LeadsWorkspace({
                     <tr
                       key={lead.id}
                       onClick={() => setDrawerLead(lead)}
-                      className="group hover:bg-indigo-50/40 transition cursor-pointer"
+                      className="group hover:bg-neutral-50 transition cursor-pointer"
                     >
                       {role === "admin" ? (
                         <td
@@ -633,7 +633,7 @@ export function LeadsWorkspace({
                       ) : null}
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 font-semibold text-[11px] flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#0c0c0e] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                             {initials || "L"}
                           </div>
                           <div className="min-w-0">
@@ -727,7 +727,7 @@ export function LeadsWorkspace({
                         {formatDateInTz(lead.created_at, timezone)}
                       </td>
                       <td
-                        className="py-3 pl-2 pr-4 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-indigo-50/40 transition"
+                        className="py-3 pl-2 pr-4 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-neutral-50 transition"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Link href={`${detailBase}/${lead.id}`}>

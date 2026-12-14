@@ -1,4 +1,5 @@
 import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const dynamic = "force-dynamic";
@@ -7,8 +8,11 @@ export default function RegisterPage() {
   const ready = isSupabaseConfigured();
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#f6f7fb] via-white to-indigo-50/60">
+    <AuthSplitShell
+      headline="Join your team's sales workspace."
+      subcopy="Create an Employee profile to manage assigned leads and follow-ups, or register as an Admin with your team passkey."
+    >
       <RegisterForm supabaseReady={ready} />
-    </div>
+    </AuthSplitShell>
   );
 }

@@ -48,12 +48,12 @@ import type {
 } from "@/lib/reports/metrics";
 
 const CHART_COLORS = [
-  "#4f46e5",
-  "#0ea5e9",
+  "#0c0c0e",
+  "#6b39f4",
   "#10b981",
+  "#ea00ff",
   "#f59e0b",
-  "#8b5cf6",
-  "#ec4899",
+  "#0ea5e9",
   "#14b8a6",
   "#ef4444",
 ];
@@ -63,7 +63,7 @@ function KpiCard({
   value,
   subtext,
   icon: Icon,
-  accentClass = "bg-indigo-50 text-indigo-600",
+  accentClass = "bg-neutral-100 text-neutral-900",
 }: {
   label: string;
   value: string | number;
@@ -76,16 +76,20 @@ function KpiCard({
       <Card className="p-4.5 h-full">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-medium text-slate-500">{label}</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+              {label}
+            </p>
+            <p className="text-2xl font-black tracking-tight text-neutral-950 mt-1.5">
+              {value}
+            </p>
             {subtext ? (
-              <p className="text-[11px] text-slate-400 mt-1">{subtext}</p>
+              <p className="text-[11px] text-neutral-400 mt-1">{subtext}</p>
             ) : null}
           </div>
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${accentClass}`}
           >
-            <Icon className="w-4.5 h-4.5" />
+            <Icon className="w-4 h-4" />
           </div>
         </div>
       </Card>
@@ -144,10 +148,10 @@ export function DashboardOverview({
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
           {role === "admin" ? "Admin Overview" : "My Dashboard"}
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-neutral-500 mt-0.5">
           {role === "admin"
             ? "Live team pipeline, follow-up health, and Google Sheets synchronization."
             : "Your assigned leads, upcoming follow-ups, and personal conversion metrics."}
@@ -293,7 +297,7 @@ export function DashboardOverview({
                     type="monotone"
                     dataKey="count"
                     name="Leads"
-                    stroke="#4f46e5"
+                    stroke="#0c0c0e"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />
@@ -370,7 +374,7 @@ export function DashboardOverview({
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
                     <Tooltip />
-                    <Bar dataKey="count" name="Leads" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="count" name="Leads" fill="#6b39f4" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -399,7 +403,7 @@ export function DashboardOverview({
                     <Bar
                       dataKey="totalAssigned"
                       name="Assigned"
-                      fill="#4f46e5"
+                      fill="#0c0c0e"
                       radius={[6, 6, 0, 0]}
                     />
                     <Bar

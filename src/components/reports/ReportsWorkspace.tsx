@@ -55,10 +55,10 @@ export function ReportsWorkspace({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-[-0.03em] text-neutral-950">
           {role === "admin" ? "Reports & Analytics" : "My Performance Reports"}
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-neutral-500 mt-0.5">
           {role === "admin"
             ? "Pipeline conversion, follow-up completion, and team velocity."
             : "Your personal lead conversion and follow-up completion analytics."}
@@ -151,7 +151,7 @@ export function ReportsWorkspace({
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Leads" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Leads" fill="#0c0c0e" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -168,7 +168,7 @@ export function ReportsWorkspace({
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Leads" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Leads" fill="#6b39f4" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
