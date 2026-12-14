@@ -3,8 +3,8 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Save } from "lucide-react";
-import { updateMyProfileAction } from "@/actions/auth";
+import { LogOut, Save } from "lucide-react";
+import { signOutAction, updateMyProfileAction } from "@/actions/auth";
 import { Button, Card, Input } from "@/components/ui/primitives";
 import type { Profile } from "@/types/database";
 
@@ -76,6 +76,16 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
           <Button type="submit" disabled={isPending}>
             <Save className="w-4 h-4" />
             {isPending ? "Saving..." : "Save Profile"}
+          </Button>
+        </form>
+
+        <form
+          action={signOutAction}
+          className="mt-5 pt-4 border-t border-neutral-100 lg:hidden"
+        >
+          <Button type="submit" variant="danger" className="w-full">
+            <LogOut className="w-4 h-4" />
+            Logout
           </Button>
         </form>
       </Card>
