@@ -102,11 +102,16 @@ export function Select({
   children,
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  const hasExplicitWidth = /(?:^|\s)(?:sm:|md:|lg:|xl:)?w-\S+/.test(
+    className ?? ""
+  );
+
   return (
-    <div className="relative w-full">
+    <div className={cn("relative", hasExplicitWidth ? "inline-block" : "w-full")}>
       <select
         className={cn(
-          "w-full h-9.5 appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 cursor-pointer",
+          "h-9.5 appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 cursor-pointer",
+          !hasExplicitWidth && "w-full",
           className
         )}
         {...props}

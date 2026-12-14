@@ -142,67 +142,66 @@ export function DashboardOverview({
 
   return (
     <div className="space-y-6">
-      {/* Page Title & Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {role === "admin" ? "Admin Overview" : "My Dashboard"}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {role === "admin"
-              ? "Live team pipeline, follow-up health, and Google Sheets synchronization."
-              : "Your assigned leads, upcoming follow-ups, and personal conversion metrics."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <DateRangeFilter defaultPreset="last_30_days" />
-
-          {role === "admin" ? (
-            <>
-              <Select
-                value={searchParams.get("employee") ?? "all"}
-                onChange={(e) => updateFilter("employee", e.target.value)}
-                className="w-44"
-                aria-label="Filter by employee"
-              >
-                <option value="all">All Employees</option>
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.full_name}
-                  </option>
-                ))}
-              </Select>
-              <Select
-                value={searchParams.get("source") ?? "all"}
-                onChange={(e) => updateFilter("source", e.target.value)}
-                className="w-36"
-                aria-label="Filter by source"
-              >
-                <option value="all">All Sources</option>
-                {sources.map((src) => (
-                  <option key={src} value={src}>
-                    {src}
-                  </option>
-                ))}
-              </Select>
-              <Select
-                value={searchParams.get("status") ?? "all"}
-                onChange={(e) => updateFilter("status", e.target.value)}
-                className="w-40"
-                aria-label="Filter by status"
-              >
-                <option value="all">All Statuses</option>
-                {statuses.map((s) => (
-                  <option key={s.id} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </Select>
-            </>
-          ) : null}
-        </div>
+      {/* Page Title */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          {role === "admin" ? "Admin Overview" : "My Dashboard"}
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          {role === "admin"
+            ? "Live team pipeline, follow-up health, and Google Sheets synchronization."
+            : "Your assigned leads, upcoming follow-ups, and personal conversion metrics."}
+        </p>
       </div>
+
+      {/* Filters Card */}
+      <Card className="p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <DateRangeFilter defaultPreset="last_30_days" />
+
+        {role === "admin" ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Select
+              value={searchParams.get("employee") ?? "all"}
+              onChange={(e) => updateFilter("employee", e.target.value)}
+              className="w-44 h-9 text-xs"
+              aria-label="Filter by employee"
+            >
+              <option value="all">All Employees</option>
+              {employees.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.full_name}
+                </option>
+              ))}
+            </Select>
+            <Select
+              value={searchParams.get("source") ?? "all"}
+              onChange={(e) => updateFilter("source", e.target.value)}
+              className="w-40 h-9 text-xs"
+              aria-label="Filter by source"
+            >
+              <option value="all">All Sources</option>
+              {sources.map((src) => (
+                <option key={src} value={src}>
+                  {src}
+                </option>
+              ))}
+            </Select>
+            <Select
+              value={searchParams.get("status") ?? "all"}
+              onChange={(e) => updateFilter("status", e.target.value)}
+              className="w-40 h-9 text-xs"
+              aria-label="Filter by status"
+            >
+              <option value="all">All Statuses</option>
+              {statuses.map((s) => (
+                <option key={s.id} value={s.name}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        ) : null}
+      </Card>
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
