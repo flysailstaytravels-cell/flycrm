@@ -63,7 +63,6 @@ export default async function EmployeeDashboardPage({
       overdueFollowUps={overdueFollowUps}
       recentLeads={(leads.slice(0, 6) as LeadWithAssignee[])}
       recentActivity={activityLogs}
-      recentSync={null}
       statuses={statuses}
       employees={[]}
       sources={[]}

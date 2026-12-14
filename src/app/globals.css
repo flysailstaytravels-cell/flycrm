@@ -63,3 +63,32 @@
   cursor: pointer;
   border-width: 1px;
 }
+
+.fc .fc-col-header-cell {
+  background-color: #fafafa;
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #71717a;
+  padding: 0.6rem 0.25rem;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3f3f46;
+  padding: 0.45rem 0.55rem;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+  color: #6b39f4;
+  font-weight: 800;
+}
+
+.fc .fc-daygrid-day:hover {
+  background-color: #fafafa;
+}

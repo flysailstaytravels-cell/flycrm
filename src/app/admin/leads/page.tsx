@@ -22,7 +22,7 @@ export default async function AdminLeadsPage({
 
   const page = Math.max(1, Number(params.page ?? 1));
   const pageSize = 25;
-  const preset = (params.preset as DatePreset) ?? "all";
+  const preset = (params.preset as DatePreset) ?? "today";
   const { from, to } = resolveDateRange(preset, params.from, params.to);
 
   const [{ settings, statuses }, profiles, { leads, totalCount }, sources] =

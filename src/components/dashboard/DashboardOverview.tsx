@@ -23,7 +23,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
-  FileSpreadsheet,
   TrendingUp,
   UserCheck,
   UserMinus,
@@ -39,7 +38,6 @@ import type {
   LeadStatusConfig,
   LeadWithAssignee,
   Profile,
-  SyncLog,
   UserRole,
 } from "@/types/database";
 import type {
@@ -108,7 +106,6 @@ export function DashboardOverview({
   overdueFollowUps,
   recentLeads,
   recentActivity,
-  recentSync,
   statuses,
   employees,
   sources,
@@ -124,7 +121,6 @@ export function DashboardOverview({
   overdueFollowUps: FollowUpWithRelations[];
   recentLeads: LeadWithAssignee[];
   recentActivity: ActivityLog[];
-  recentSync: SyncLog | null;
   statuses: LeadStatusConfig[];
   employees: Profile[];
   sources: string[];
@@ -153,21 +149,23 @@ export function DashboardOverview({
         </h1>
         <p className="text-sm text-neutral-500 mt-0.5">
           {role === "admin"
-            ? "Live team pipeline, follow-up health, and Google Sheets synchronization."
+            ? "Live team pipeline, follow-up health, and conversion metrics."
             : "Your assigned leads, upcoming follow-ups, and personal conversion metrics."}
         </p>
       </div>
 
       {/* Filters Card */}
-      <Card className="p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <DateRangeFilter defaultPreset="last_30_days" />
+      <Card className="p-3.5 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <DateRangeFilter defaultPreset="last_30_days" />
+        </div>
 
         {role === "admin" ? (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <Select
               value={searchParams.get("employee") ?? "all"}
               onChange={(e) => updateFilter("employee", e.target.value)}
-              className="w-44 h-9 text-xs"
+              className="w-full h-9 text-xs"
               aria-label="Filter by employee"
             >
               <option value="all">All Employees</option>
@@ -180,7 +178,7 @@ export function DashboardOverview({
             <Select
               value={searchParams.get("source") ?? "all"}
               onChange={(e) => updateFilter("source", e.target.value)}
-              className="w-40 h-9 text-xs"
+              className="w-full h-9 text-xs"
               aria-label="Filter by source"
             >
               <option value="all">All Sources</option>
@@ -193,7 +191,7 @@ export function DashboardOverview({
             <Select
               value={searchParams.get("status") ?? "all"}
               onChange={(e) => updateFilter("status", e.target.value)}
-              className="w-40 h-9 text-xs"
+              className="w-full h-9 text-xs"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -525,42 +523,8 @@ export function DashboardOverview({
           </div>
         </Card>
 
-        {/* Recent Activity & Sync Status */}
+        {/* Recent Activity */}
         <div className="space-y-5">
-          {role === "admin" ? (
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                  Google Sheet Sync
-                </h2>
-                <span className="text-[11px] font-medium text-slate-400">
-                  Backend Managed
-                </span>
-              </div>
-              {recentSync ? (
-                <div className="text-xs space-y-1 bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-800 capitalize">
-                      Status: {recentSync.status}
-                    </span>
-                    <span className="text-slate-400">
-                      {formatDateTimeInTz(recentSync.started_at, timezone)}
-                    </span>
-                  </div>
-                  <p className="text-slate-600">
-                    +{recentSync.inserted_count} inserted • {recentSync.updated_count}{" "}
-                    updated • {recentSync.skipped_count} skipped
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  No Google Sheet sync has been run yet.
-                </p>
-              )}
-            </Card>
-          ) : null}
-
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">

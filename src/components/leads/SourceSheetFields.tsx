@@ -13,6 +13,8 @@ const HIDDEN_KEYS = new Set([
   "form id",
   "adset id",
   "campaign id",
+  "inbox_url",
+  "inbox url",
   "`",
 ]);
 

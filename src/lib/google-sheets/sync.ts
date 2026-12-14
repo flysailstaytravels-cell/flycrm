@@ -138,12 +138,47 @@ export interface MappedLeadPayload {
   raw_source_data: Record<string, string>;
 }
 
+const ISO_TIMESTAMP_RE =
+  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
 export function parseSheetTimestamp(raw: string | null | undefined): string | null {
   const cleaned = cleanOptionalText(raw);
   if (!cleaned) return null;
   const dt = new Date(cleaned);
   if (Number.isNaN(dt.getTime())) return null;
   return dt.toISOString();
+}
+
+export function extractSheetCreatedAt(
+  row: Record<string, string>,
+  mappedKey?: string
+): string | null {
+  const candidates = [
+    mappedKey ? row[mappedKey] : undefined,
+    row["created_time"],
+    row["created_at"],
+    row["Created Time"],
+    row["Created At"],
+    row["Date"],
+    row["Timestamp"],
+  ];
+
+  for (const candidate of candidates) {
+    const parsed = parseSheetTimestamp(candidate);
+    if (parsed) return parsed;
+  }
+
+  // Fallback if a timestamp header was accidentally renamed (e.g. "`" in a sheet tab)
+  for (const [key, val] of Object.entries(row)) {
+    if (/follow|remark|note|closed|updated/i.test(key)) continue;
+    const cleaned = cleanOptionalText(val);
+    if (cleaned && ISO_TIMESTAMP_RE.test(cleaned)) {
+      const parsed = parseSheetTimestamp(cleaned);
+      if (parsed) return parsed;
+    }
+  }
+
+  return null;
 }
 
 export type MapRowResult =
@@ -180,13 +215,7 @@ export function mapSheetRowToLead(
 
   const externalId = normalizeExternalId(getVal(mapping.external_id));
   const source = cleanOptionalText(getVal(mapping.source)) ?? defaultSource;
-  const rawCreatedAt =
-    getVal(mapping.created_at) ??
-    row["created_time"] ??
-    row["created_at"] ??
-    row["Created Time"] ??
-    row["Date"];
-  const createdAt = parseSheetTimestamp(rawCreatedAt);
+  const createdAt = extractSheetCreatedAt(row, mapping.created_at);
 
   return {
     valid: true,

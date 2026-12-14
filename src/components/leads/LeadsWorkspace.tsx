@@ -32,7 +32,7 @@ import {
   syncLeadsFromBackendAction,
 } from "@/actions/leads";
 import { createFollowUpAction } from "@/actions/follow-ups";
-import { formatDateInTz, formatDateTimeInTz } from "@/lib/utils/format";
+import { formatDateTimeInTz } from "@/lib/utils/format";
 import {
   Button,
   Card,
@@ -43,6 +43,7 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { DateRangeFilter } from "@/components/ui/DateRangeFilter";
+import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Modal, SlideDrawer } from "@/components/ui/modal";
 import { SourceSheetFields } from "@/components/leads/SourceSheetFields";
 import { WonCelebration } from "@/components/leads/WonCelebration";
@@ -462,7 +463,7 @@ export function LeadsWorkspace({
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <DateRangeFilter defaultPreset="all" resetPage />
+          <DateRangeFilter defaultPreset="today" resetPage />
 
           <div className="flex flex-wrap items-center gap-3">
             {role === "admin" ? (
@@ -724,7 +725,7 @@ export function LeadsWorkspace({
                         )}
                       </td>
                       <td className="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">
-                        {formatDateInTz(lead.created_at, timezone)}
+                        {formatDateTimeInTz(lead.created_at, timezone)}
                       </td>
                       <td
                         className="py-3 pl-2 pr-4 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-neutral-50 transition"
@@ -874,11 +875,11 @@ export function LeadsWorkspace({
                   <option value="Other">Other</option>
                 </Select>
               </div>
-              <Input
-                type="datetime-local"
+              <DateTimePicker
                 value={fuAt}
-                onChange={(e) => setFuAt(e.target.value)}
+                onChange={setFuAt}
                 required
+                aria-label="Follow-up date and time"
               />
               <Textarea
                 rows={2}

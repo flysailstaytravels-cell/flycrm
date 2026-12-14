@@ -24,10 +24,10 @@ import {
   Button,
   Card,
   EmptyState,
-  Input,
   StatusBadge,
   Textarea,
 } from "@/components/ui/primitives";
+import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Modal } from "@/components/ui/modal";
 import type {
   FollowUpWithRelations,
@@ -349,11 +349,11 @@ export function FollowUpsWorkspace({
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               New Date & Time *
             </label>
-            <Input
-              type="datetime-local"
+            <DateTimePicker
               required
               value={rescheduleAt}
-              onChange={(e) => setRescheduleAt(e.target.value)}
+              onChange={setRescheduleAt}
+              aria-label="New follow-up date and time"
             />
           </div>
           <div className="flex justify-end gap-2">

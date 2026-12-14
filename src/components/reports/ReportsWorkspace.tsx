@@ -65,15 +65,17 @@ export function ReportsWorkspace({
         </p>
       </div>
 
-      <Card className="p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <DateRangeFilter defaultPreset="last_30_days" />
+      <Card className="p-3.5 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <DateRangeFilter defaultPreset="last_30_days" />
+        </div>
 
         {role === "admin" ? (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <Select
               value={searchParams.get("employee") ?? "all"}
               onChange={(e) => updateParam("employee", e.target.value)}
-              className="w-44 h-9 text-xs"
+              className="w-full h-9 text-xs"
             >
               <option value="all">All Employees</option>
               {employees.map((e) => (
@@ -85,7 +87,7 @@ export function ReportsWorkspace({
             <Select
               value={searchParams.get("source") ?? "all"}
               onChange={(e) => updateParam("source", e.target.value)}
-              className="w-40 h-9 text-xs"
+              className="w-full h-9 text-xs"
             >
               <option value="all">All Sources</option>
               {sources.map((s) => (
@@ -97,7 +99,7 @@ export function ReportsWorkspace({
             <Select
               value={searchParams.get("status") ?? "all"}
               onChange={(e) => updateParam("status", e.target.value)}
-              className="w-40 h-9 text-xs"
+              className="w-full h-9 text-xs"
             >
               <option value="all">All Statuses</option>
               {statuses.map((s) => (

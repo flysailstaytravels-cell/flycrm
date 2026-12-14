@@ -6,7 +6,6 @@ import {
   getAppSettingsAndStatuses,
   getDistinctLeadSources,
   getFollowUpsList,
-  getGoogleSheetsAdminData,
   getLeadsForAnalytics,
 } from "@/lib/data/queries";
 import {
@@ -38,7 +37,6 @@ export default async function AdminOverviewPage({
     profiles,
     followUps,
     activityLogs,
-    sheetsData,
     leads,
     cachedSources,
   ] = await Promise.all([
@@ -50,7 +48,6 @@ export default async function AdminOverviewPage({
       employeeId: params.employee,
     }),
     getActivityFeed(supabase, { role: "admin", userId: ctx.userId, limit: 8 }),
-    getGoogleSheetsAdminData(supabase),
     getLeadsForAnalytics(supabase, {
       role: "admin",
       userId: ctx.userId,
@@ -89,7 +86,6 @@ export default async function AdminOverviewPage({
       overdueFollowUps={overdueFollowUps}
       recentLeads={(leads.slice(0, 6) as LeadWithAssignee[])}
       recentActivity={activityLogs}
-      recentSync={sheetsData.syncLogs[0] ?? null}
       statuses={statuses}
       employees={profiles}
       sources={sources}

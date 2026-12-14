@@ -23,6 +23,7 @@ import {
 } from "@/actions/follow-ups";
 import { formatDateTimeInTz } from "@/lib/utils/format";
 import { Button, Card, Input, Select, Textarea } from "@/components/ui/primitives";
+import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Modal } from "@/components/ui/modal";
 import type {
   FollowUpType,
@@ -198,7 +199,7 @@ export function FollowUpCalendar({
             {role === "admin" ? "Lead Follow-up Calendar" : "My Follow-up Calendar"}
           </h1>
           <p className="text-sm text-neutral-500 mt-0.5">
-            Month, week, day, and agenda views synchronized with Supabase.
+            Schedule callbacks, manage daily follow-ups, and stay ahead of overdue leads.
           </p>
         </div>
 
@@ -375,10 +376,10 @@ export function FollowUpCalendar({
                 </Button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-                  <Input
-                    type="datetime-local"
+                  <DateTimePicker
                     value={rescheduleAt}
-                    onChange={(e) => setRescheduleAt(e.target.value)}
+                    onChange={setRescheduleAt}
+                    aria-label="Reschedule date and time"
                     className="sm:col-span-2"
                   />
                   <Button
@@ -463,13 +464,13 @@ export function FollowUpCalendar({
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Date & Time *
               </label>
-              <Input
-                type="datetime-local"
+              <DateTimePicker
                 required
                 value={newForm.followUpAt}
-                onChange={(e) =>
-                  setNewForm({ ...newForm, followUpAt: e.target.value })
+                onChange={(val) =>
+                  setNewForm({ ...newForm, followUpAt: val })
                 }
+                aria-label="Follow-up date and time"
               />
             </div>
           </div>

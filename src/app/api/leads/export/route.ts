@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     query = query.eq("source", source);
   }
 
-  const preset = (searchParams.get("preset") as DatePreset) ?? "all";
+  const preset = (searchParams.get("preset") as DatePreset) ?? "today";
   const { from, to } = resolveDateRange(
     preset,
     searchParams.get("from") ?? undefined,

@@ -45,6 +45,7 @@ import {
   StatusBadge,
   Textarea,
 } from "@/components/ui/primitives";
+import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Modal } from "@/components/ui/modal";
 import { SourceSheetFields } from "@/components/leads/SourceSheetFields";
 import { WonCelebration } from "@/components/leads/WonCelebration";
@@ -873,11 +874,11 @@ export function LeadDetailView({
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Date & Time *
               </label>
-              <Input
-                type="datetime-local"
+              <DateTimePicker
                 required
                 value={fuAt}
-                onChange={(e) => setFuAt(e.target.value)}
+                onChange={setFuAt}
+                aria-label="Follow-up date and time"
               />
             </div>
           </div>

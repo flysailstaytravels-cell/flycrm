@@ -18,7 +18,7 @@ const PRESET_OPTIONS: { value: DatePreset; label: string }[] = [
 ];
 
 export function DateRangeFilter({
-  defaultPreset = "all",
+  defaultPreset = "today",
   resetPage = false,
   className = "",
 }: {
@@ -47,7 +47,7 @@ export function DateRangeFilter({
   function handlePresetClick(value: DatePreset) {
     if (value === "custom") {
       pushParams({ preset: "custom" });
-    } else if (value === defaultPreset && defaultPreset === "all") {
+    } else if (value === defaultPreset) {
       pushParams({ preset: null, from: null, to: null });
     } else {
       pushParams({ preset: value, from: null, to: null });
@@ -57,7 +57,7 @@ export function DateRangeFilter({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <div
-        className="inline-flex flex-wrap items-center gap-1 bg-neutral-100 p-1 rounded-full border border-neutral-200/90"
+        className="inline-flex flex-wrap items-center gap-1 bg-neutral-100 p-1 rounded-2xl lg:rounded-full border border-neutral-200/90 max-w-full"
         role="group"
         aria-label="Date range filter"
       >
@@ -70,7 +70,7 @@ export function DateRangeFilter({
               onClick={() => handlePresetClick(opt.value)}
               aria-pressed={active}
               className={cn(
-                "h-7 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap",
+                "h-7 px-2.5 sm:px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap",
                 active
                   ? "bg-[#0c0c0e] text-white shadow-2xs"
                   : "text-neutral-600 hover:text-black hover:bg-white"

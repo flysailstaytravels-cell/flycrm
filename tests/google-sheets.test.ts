@@ -153,4 +153,31 @@ describe("Google Sheets URL Validation & CSV Mapping", () => {
       },
     ]);
   });
+
+  it("recovers original ISO timestamp when created_time is blank and header was overwritten", () => {
+    const mapping: GoogleSheetColumnMapping = {
+      external_id: "id",
+      name: "full_name",
+      phone: "phone_number",
+      created_at: "created_time",
+    };
+
+    const res = mapSheetRowToLead(
+      {
+        id: "l:1839027770607546",
+        "`": "2026-10-05T02:18:49+05:30",
+        full_name: "Shyama",
+        phone_number: "p:+919867051305",
+        created_time: "",
+      },
+      2,
+      mapping,
+      "THAILAND INDIA"
+    );
+
+    expect(res.valid).toBe(true);
+    if (res.valid) {
+      expect(res.data.created_at).toBe("2026-10-04T20:48:49.000Z");
+    }
+  });
 });
