@@ -661,7 +661,7 @@ export function HomeLanding({
                   <h3 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-[1.02] text-white">
                     {currentModule.headline}
                   </h3>
-                  <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-lg">
+                  <p className="hidden sm:block text-sm sm:text-base text-white/80 leading-relaxed max-w-lg">
                     {currentModule.body}
                   </p>
                 </div>
