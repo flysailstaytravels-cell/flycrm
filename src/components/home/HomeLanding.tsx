@@ -429,7 +429,7 @@ export function HomeLanding({
               <p className="text-[13px] font-medium leading-snug">
                 {bubbleClosed
                   ? "🎉 Congratulations! Bali lead marked Won / Closed."
-                  : "Hey 👋 New Bali lead arrived from Australia Form!"}
+                  : "Hey 👋 New Bali lead arrived from Meta"}
               </p>
               <button
                 type="button"
