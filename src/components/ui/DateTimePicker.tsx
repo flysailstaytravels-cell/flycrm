@@ -9,9 +9,11 @@ import {
   endOfMonth,
   endOfWeek,
   format,
+  isAfter,
   isSameDay,
   isSameMonth,
   isToday,
+  startOfDay,
   startOfMonth,
   startOfWeek,
   subMonths,
@@ -22,11 +24,15 @@ import { cn } from "@/lib/utils/cn";
 const HOURS_12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const MINUTES_STEP_5 = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
-function parseLocalDateTime(raw: string): Date | null {
-  if (!raw || !raw.includes("T")) return null;
+function parsePickerValue(raw: string, showTime: boolean): Date | null {
+  if (!raw) return null;
   const [datePart, timePart] = raw.split("T");
+  if (!datePart) return null;
+  if (showTime && !raw.includes("T")) return null;
   const [y, m, d] = datePart.split("-").map(Number);
-  const [hh, mm] = (timePart || "10:00").split(":").map(Number);
+  const [hh, mm] = showTime
+    ? (timePart || "10:00").split(":").map(Number)
+    : [0, 0];
   if (
     !Number.isFinite(y) ||
     !Number.isFinite(m) ||
@@ -40,30 +46,41 @@ function parseLocalDateTime(raw: string): Date | null {
   return Number.isNaN(dt.getTime()) ? null : dt;
 }
 
-function toLocalDateTimeString(dt: Date): string {
+function formatPickerValue(dt: Date, showTime: boolean): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(
-    dt.getHours()
-  )}:${pad(dt.getMinutes())}`;
+  const dateStr = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(
+    dt.getDate()
+  )}`;
+  if (!showTime) return dateStr;
+  return `${dateStr}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
 }
 
 export function DateTimePicker({
   value,
   onChange,
+  showTime = true,
+  disableFuture = false,
   required = false,
-  placeholder = "Select date & time",
+  placeholder,
   className = "",
+  triggerClassName = "",
   "aria-label": ariaLabel = "Date and time",
 }: {
   value: string;
   onChange: (nextValue: string) => void;
+  showTime?: boolean;
+  disableFuture?: boolean;
   required?: boolean;
   placeholder?: string;
   className?: string;
+  triggerClassName?: string;
   "aria-label"?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const parsedValue = useMemo(() => parseLocalDateTime(value), [value]);
+  const parsedValue = useMemo(
+    () => parsePickerValue(value, showTime),
+    [value, showTime]
+  );
   const [viewMonth, setViewMonth] = useState<Date>(
     () => parsedValue ?? new Date()
   );
@@ -74,27 +91,26 @@ export function DateTimePicker({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
-  const updatePosition = () => {
-    const btn = triggerRef.current;
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const popWidth = Math.min(410, window.innerWidth - 24);
-    const popHeight = 365;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const openAbove = spaceBelow < popHeight && rect.top > popHeight;
-
-    const top = openAbove
-      ? Math.max(12, rect.top - popHeight - 8)
-      : Math.min(window.innerHeight - popHeight - 12, rect.bottom + 8);
-    const left = Math.max(
-      12,
-      Math.min(rect.left, window.innerWidth - popWidth - 12)
-    );
-    setCoords({ top, left });
-  };
-
   useLayoutEffect(() => {
     if (!open) return;
+    const updatePosition = () => {
+      const btn = triggerRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const popWidth = Math.min(showTime ? 410 : 292, window.innerWidth - 24);
+      const popHeight = showTime ? 365 : 340;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openAbove = spaceBelow < popHeight && rect.top > popHeight;
+
+      const top = openAbove
+        ? Math.max(12, rect.top - popHeight - 8)
+        : Math.min(window.innerHeight - popHeight - 12, rect.bottom + 8);
+      const left = Math.max(
+        12,
+        Math.min(rect.left, window.innerWidth - popWidth - 12)
+      );
+      setCoords({ top, left });
+    };
     updatePosition();
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
@@ -102,7 +118,7 @@ export function DateTimePicker({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open]);
+  }, [open, showTime]);
 
   useEffect(() => {
     if (!open) return;
@@ -148,11 +164,20 @@ export function DateTimePicker({
     return [...MINUTES_STEP_5, minutesVal].sort((a, b) => a - b);
   }, [minutesVal]);
 
+  const todayStart = startOfDay(new Date());
+  const currentMonthStart = startOfMonth(todayStart);
+  const canGoNextMonth =
+    !disableFuture ||
+    isAfter(currentMonthStart, startOfMonth(viewMonth));
+
   function commitDateTime(next: Date) {
-    onChange(toLocalDateTimeString(next));
+    onChange(formatPickerValue(next, showTime));
   }
 
   function handleSelectDay(day: Date) {
+    if (disableFuture && isAfter(startOfDay(day), todayStart)) {
+      return;
+    }
     const next = new Date(
       day.getFullYear(),
       day.getMonth(),
@@ -165,6 +190,9 @@ export function DateTimePicker({
     commitDateTime(next);
     if (!isSameMonth(day, viewMonth)) {
       setViewMonth(day);
+    }
+    if (!showTime) {
+      setOpen(false);
     }
   }
 
@@ -228,11 +256,16 @@ export function DateTimePicker({
     );
     setViewMonth(next);
     commitDateTime(next);
+    if (!showTime) {
+      setOpen(false);
+    }
   }
 
+  const resolvedPlaceholder =
+    placeholder ?? (showTime ? "Select date & time" : "Select date");
   const displayLabel = parsedValue
-    ? format(parsedValue, "dd MMM yyyy, hh:mm a")
-    : placeholder;
+    ? format(parsedValue, showTime ? "dd MMM yyyy, hh:mm a" : "dd MMM yyyy")
+    : resolvedPlaceholder;
 
   const popoverNode =
     typeof document !== "undefined"
@@ -246,9 +279,12 @@ export function DateTimePicker({
                 exit={{ opacity: 0, scale: 0.97, y: -4 }}
                 transition={{ duration: 0.14, ease: "easeOut" }}
                 style={{ top: coords.top, left: coords.left }}
-                className="fixed z-[140] w-[410px] max-w-[calc(100vw-24px)] rounded-2xl bg-white border border-neutral-200 shadow-2xl overflow-hidden text-neutral-900"
+                className={cn(
+                  "fixed z-[140] max-w-[calc(100vw-24px)] rounded-2xl bg-white border border-neutral-200 shadow-2xl overflow-hidden text-neutral-900",
+                  showTime ? "w-[410px]" : "w-[292px]"
+                )}
                 role="dialog"
-                aria-label="Choose date and time"
+                aria-label={showTime ? "Choose date and time" : "Choose date"}
               >
                 {/* Top Header */}
                 <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between gap-2 bg-neutral-50/70">
@@ -266,19 +302,31 @@ export function DateTimePicker({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setViewMonth((m) => addMonths(m, 1))}
+                      disabled={!canGoNextMonth}
+                      onClick={() => {
+                        if (canGoNextMonth) {
+                          setViewMonth((m) => addMonths(m, 1));
+                        }
+                      }}
                       aria-label="Next month"
-                      className="w-7 h-7 rounded-full border border-neutral-200 bg-white hover:bg-neutral-100 flex items-center justify-center text-neutral-700 transition cursor-pointer"
+                      className={cn(
+                        "w-7 h-7 rounded-full border border-neutral-200 bg-white flex items-center justify-center text-neutral-700 transition",
+                        canGoNextMonth
+                          ? "hover:bg-neutral-100 cursor-pointer"
+                          : "opacity-30 cursor-not-allowed"
+                      )}
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0c0c0e] text-white font-mono text-[11px] font-bold">
-                    <Clock className="w-3 h-3 text-[#80ff2e]" />
-                    {String(hour12).padStart(2, "0")}:
-                    {String(minutesVal).padStart(2, "0")} {isPm ? "PM" : "AM"}
-                  </span>
+                  {showTime ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0c0c0e] text-white font-mono text-[11px] font-bold">
+                      <Clock className="w-3 h-3 text-[#80ff2e]" />
+                      {String(hour12).padStart(2, "0")}:
+                      {String(minutesVal).padStart(2, "0")} {isPm ? "PM" : "AM"}
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Calendar Grid + Time Columns */}
@@ -302,20 +350,25 @@ export function DateTimePicker({
                           ? isSameDay(day, parsedValue)
                           : false;
                         const today = isToday(day);
+                        const isDisabled =
+                          disableFuture && isAfter(startOfDay(day), todayStart);
                         return (
                           <button
                             key={day.toISOString()}
                             type="button"
+                            disabled={isDisabled}
                             onClick={() => handleSelectDay(day)}
                             className={cn(
-                              "h-8 w-full rounded-xl text-xs font-medium flex items-center justify-center transition cursor-pointer",
-                              selected
-                                ? "bg-[#0c0c0e] text-white font-bold shadow-sm"
+                              "h-8 w-full rounded-xl text-xs font-medium flex items-center justify-center transition",
+                              isDisabled
+                                ? "text-neutral-200 cursor-not-allowed"
+                                : selected
+                                ? "bg-[#0c0c0e] text-white font-bold shadow-sm cursor-pointer"
                                 : today
-                                ? "ring-1 ring-[#6b39f4]/50 text-[#6b39f4] font-bold hover:bg-violet-50"
+                                ? "ring-1 ring-[#6b39f4]/50 text-[#6b39f4] font-bold hover:bg-violet-50 cursor-pointer"
                                 : inMonth
-                                ? "text-neutral-800 hover:bg-neutral-100"
-                                : "text-neutral-300 hover:bg-neutral-50"
+                                ? "text-neutral-800 hover:bg-neutral-100 cursor-pointer"
+                                : "text-neutral-300 hover:bg-neutral-50 cursor-pointer"
                             )}
                           >
                             {format(day, "d")}
@@ -326,82 +379,84 @@ export function DateTimePicker({
                   </div>
 
                   {/* Time Picker Column */}
-                  <div className="sm:w-[148px] border-t sm:border-t-0 sm:border-l border-neutral-100 bg-neutral-50/50 p-3 flex flex-col gap-2">
-                    <div className="grid grid-cols-2 bg-white p-0.5 rounded-full border border-neutral-200">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleMeridiem(false)}
-                        className={cn(
-                          "py-1 rounded-full font-mono text-[11px] font-bold transition cursor-pointer",
-                          !isPm
-                            ? "bg-[#0c0c0e] text-white"
-                            : "text-neutral-500 hover:text-black"
-                        )}
-                      >
-                        AM
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleMeridiem(true)}
-                        className={cn(
-                          "py-1 rounded-full font-mono text-[11px] font-bold transition cursor-pointer",
-                          isPm
-                            ? "bg-[#0c0c0e] text-white"
-                            : "text-neutral-500 hover:text-black"
-                        )}
-                      >
-                        PM
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-1.5 flex-1">
-                      <div className="max-h-[188px] overflow-y-auto pr-0.5 space-y-0.5">
-                        {HOURS_12.map((h) => {
-                          const active = parsedValue
-                            ? hour12 === h
-                            : h === 10;
-                          return (
-                            <button
-                              key={h}
-                              type="button"
-                              onClick={() => handleSelectHour(h)}
-                              className={cn(
-                                "w-full h-7 rounded-lg font-mono text-xs font-semibold transition cursor-pointer",
-                                active
-                                  ? "bg-[#6b39f4] text-white font-bold shadow-2xs"
-                                  : "text-neutral-700 hover:bg-white"
-                              )}
-                            >
-                              {String(h).padStart(2, "0")}
-                            </button>
-                          );
-                        })}
+                  {showTime ? (
+                    <div className="sm:w-[148px] border-t sm:border-t-0 sm:border-l border-neutral-100 bg-neutral-50/50 p-3 flex flex-col gap-2">
+                      <div className="grid grid-cols-2 bg-white p-0.5 rounded-full border border-neutral-200">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMeridiem(false)}
+                          className={cn(
+                            "py-1 rounded-full font-mono text-[11px] font-bold transition cursor-pointer",
+                            !isPm
+                              ? "bg-[#0c0c0e] text-white"
+                              : "text-neutral-500 hover:text-black"
+                          )}
+                        >
+                          AM
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMeridiem(true)}
+                          className={cn(
+                            "py-1 rounded-full font-mono text-[11px] font-bold transition cursor-pointer",
+                            isPm
+                              ? "bg-[#0c0c0e] text-white"
+                              : "text-neutral-500 hover:text-black"
+                          )}
+                        >
+                          PM
+                        </button>
                       </div>
 
-                      <div className="max-h-[188px] overflow-y-auto pr-0.5 space-y-0.5">
-                        {minuteOptions.map((m) => {
-                          const active = parsedValue
-                            ? minutesVal === m
-                            : m === 0;
-                          return (
-                            <button
-                              key={m}
-                              type="button"
-                              onClick={() => handleSelectMinute(m)}
-                              className={cn(
-                                "w-full h-7 rounded-lg font-mono text-xs font-semibold transition cursor-pointer",
-                                active
-                                  ? "bg-[#6b39f4] text-white font-bold shadow-2xs"
-                                  : "text-neutral-700 hover:bg-white"
-                              )}
-                            >
-                              {String(m).padStart(2, "0")}
-                            </button>
-                          );
-                        })}
+                      <div className="grid grid-cols-2 gap-1.5 flex-1">
+                        <div className="max-h-[188px] overflow-y-auto pr-0.5 space-y-0.5">
+                          {HOURS_12.map((h) => {
+                            const active = parsedValue
+                              ? hour12 === h
+                              : h === 10;
+                            return (
+                              <button
+                                key={h}
+                                type="button"
+                                onClick={() => handleSelectHour(h)}
+                                className={cn(
+                                  "w-full h-7 rounded-lg font-mono text-xs font-semibold transition cursor-pointer",
+                                  active
+                                    ? "bg-[#6b39f4] text-white font-bold shadow-2xs"
+                                    : "text-neutral-700 hover:bg-white"
+                                )}
+                              >
+                                {String(h).padStart(2, "0")}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="max-h-[188px] overflow-y-auto pr-0.5 space-y-0.5">
+                          {minuteOptions.map((m) => {
+                            const active = parsedValue
+                              ? minutesVal === m
+                              : m === 0;
+                            return (
+                              <button
+                                key={m}
+                                type="button"
+                                onClick={() => handleSelectMinute(m)}
+                                className={cn(
+                                  "w-full h-7 rounded-lg font-mono text-xs font-semibold transition cursor-pointer",
+                                  active
+                                    ? "bg-[#6b39f4] text-white font-bold shadow-2xs"
+                                    : "text-neutral-700 hover:bg-white"
+                                )}
+                              >
+                                {String(m).padStart(2, "0")}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : null}
                 </div>
 
                 {/* Footer Actions */}
@@ -462,7 +517,11 @@ export function DateTimePicker({
         type="button"
         onClick={() => {
           if (!open && parsedValue) {
-            setViewMonth(parsedValue);
+            setViewMonth(
+              disableFuture && isAfter(startOfDay(parsedValue), todayStart)
+                ? todayStart
+                : parsedValue
+            );
           }
           setOpen((v) => !v);
         }}
@@ -473,16 +532,17 @@ export function DateTimePicker({
           open
             ? "border-neutral-900 ring-2 ring-neutral-900/15"
             : "border-neutral-200 hover:border-neutral-300",
-          parsedValue ? "text-neutral-900 font-medium" : "text-neutral-400"
+          parsedValue ? "text-neutral-900 font-medium" : "text-neutral-400",
+          triggerClassName
         )}
       >
         <span className="truncate">{displayLabel}</span>
-        <span className="flex items-center gap-1.5 shrink-0">
+        <span className="flex items-center gap-1 shrink-0">
           {value && !required ? (
             <span
               role="button"
               tabIndex={-1}
-              aria-label="Clear date and time"
+              aria-label={showTime ? "Clear date and time" : "Clear date"}
               onClick={(e) => {
                 e.stopPropagation();
                 onChange("");
@@ -492,10 +552,16 @@ export function DateTimePicker({
               <X className="w-3.5 h-3.5" />
             </span>
           ) : null}
-          <Calendar className="w-4 h-4 text-neutral-400" />
+          <Calendar className="w-3.5 h-3.5 text-neutral-400" />
         </span>
       </button>
       {popoverNode}
     </div>
   );
+}
+
+export function DatePicker(
+  props: Omit<React.ComponentProps<typeof DateTimePicker>, "showTime">
+) {
+  return <DateTimePicker {...props} showTime={false} />;
 }

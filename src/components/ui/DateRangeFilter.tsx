@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Input } from "@/components/ui/primitives";
+import { DatePicker } from "@/components/ui/DateTimePicker";
 import { cn } from "@/lib/utils/cn";
 import type { DatePreset } from "@/lib/utils/format";
 
@@ -84,24 +84,28 @@ export function DateRangeFilter({
 
       {preset === "custom" ? (
         <div className="flex flex-wrap items-center gap-1.5">
-          <Input
-            type="date"
+          <DatePicker
             aria-label="From date"
+            placeholder="From date"
+            disableFuture
             value={fromVal}
-            onChange={(e) =>
-              pushParams({ preset: "custom", from: e.target.value || null })
+            onChange={(val) =>
+              pushParams({ preset: "custom", from: val || null })
             }
-            className="h-8 w-36 text-xs"
+            className="w-36"
+            triggerClassName="h-8 text-xs rounded-full px-3"
           />
           <span className="text-xs text-slate-400">to</span>
-          <Input
-            type="date"
+          <DatePicker
             aria-label="To date"
+            placeholder="To date"
+            disableFuture
             value={toVal}
-            onChange={(e) =>
-              pushParams({ preset: "custom", to: e.target.value || null })
+            onChange={(val) =>
+              pushParams({ preset: "custom", to: val || null })
             }
-            className="h-8 w-36 text-xs"
+            className="w-36"
+            triggerClassName="h-8 text-xs rounded-full px-3"
           />
         </div>
       ) : null}
