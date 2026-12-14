@@ -75,7 +75,7 @@ const WORKFLOW_MODULES = [
     label: "Lead Pipeline",
     image: "/images/workflow-studio.jpg",
     imageAlt: "Sales lead reviewing incoming CRM pipeline on a tablet",
-    imagePosition: "object-[50%_18%]",
+    imagePosition: "object-[72%_18%] lg:object-[50%_18%]",
     headline: "Every prospect organized. Every deal moving forward.",
     body: "Track leads from initial enquiry to won deal in one clean view. Filter by date range, status, or owner, update stages in bulk, and open full contact timelines in a single click.",
     metrics: [
@@ -90,7 +90,7 @@ const WORKFLOW_MODULES = [
     label: "Follow-Ups",
     image: "/images/workflow-calendar.jpg",
     imageAlt: "Sales consultant planning scheduled follow-ups at an evening desk",
-    imagePosition: "object-[50%_22%]",
+    imagePosition: "object-[65%_22%] lg:object-[50%_22%]",
     headline: "Never miss a callback or scheduled meeting.",
     body: "Plan calls and reminders across Month, Week, Day, and Agenda calendar views. Overdue and Due Today queues keep daily priorities front and center so warm opportunities never cool down.",
     metrics: [
@@ -105,7 +105,7 @@ const WORKFLOW_MODULES = [
     label: "Analytics",
     image: "/images/workflow-sync.jpg",
     imageAlt: "Operations specialist reviewing CRM conversion reports",
-    imagePosition: "object-[50%_22%]",
+    imagePosition: "object-[74%_22%] lg:object-[50%_22%]",
     headline: "Clear conversion insights across every teammate.",
     body: "Measure lead volume, active follow-ups, and closed-won performance in real time. Clean contact records and protected CRM notes ensure your team reporting stays reliable.",
     metrics: [
@@ -120,7 +120,7 @@ const WORKFLOW_MODULES = [
     label: "Permissions",
     image: "/images/workflow-isolation.jpg",
     imageAlt: "Specialists working at separate focused desks in a glass studio",
-    imagePosition: "object-center",
+    imagePosition: "object-[65%_45%] lg:object-center",
     headline: "Full visibility for leaders. Focus for reps.",
     body: "Role-based workspaces separate executive oversight from daily selling. Admins manage team capacity and audit activity, while sales reps see only their assigned pipeline and calendar.",
     metrics: [
@@ -241,7 +241,7 @@ export function HomeLanding({
       </div>
 
       {/* Hero + Overlaid Interactive Header */}
-      <section className="relative min-h-[680px] lg:min-h-[760px] w-full overflow-hidden flex flex-col justify-between pt-20 bg-[#141312]">
+      <section className="relative min-h-[640px] sm:min-h-[680px] lg:min-h-[760px] w-full overflow-hidden flex flex-col justify-between pt-20 bg-[#141312]">
         {/* Authentic Editorial Background Photography */}
         <Image
           src="/images/hero-founder.jpg"
@@ -249,11 +249,11 @@ export function HomeLanding({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-[72%_20%] lg:object-center"
         />
-        {/* Subtle Editorial Contrast Scrim (Darker Left for Crisp White Display Type) */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/15" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
+        {/* Subtle Editorial Contrast Scrim (Bottom Dark on Mobile, Left Dark on Desktop) */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/90 lg:bg-gradient-to-r lg:from-black/75 lg:via-black/35 lg:to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent lg:from-black/65 lg:via-transparent lg:to-black/35" />
 
         {/* Interactive Header (absolute -> fixed with 0px layout shift on scroll) */}
         <header
@@ -379,7 +379,7 @@ export function HomeLanding({
         </header>
 
         {/* Hero Main Content */}
-        <div className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-5 sm:px-8 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+        <div className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-5 sm:px-8 pt-12 pb-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 items-end lg:items-center gap-8">
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
@@ -422,7 +422,7 @@ export function HomeLanding({
           </motion.div>
 
           {/* Floating Real-Time Notification Bubbles (Bottom-Right Corner) */}
-          <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-2.5 lg:self-end lg:pb-2">
+          <div className="lg:col-span-5 hidden lg:flex flex-col items-start lg:items-end justify-end gap-2.5 lg:self-end lg:pb-2">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -748,8 +748,8 @@ export function HomeLanding({
                 className={cn(
                   "object-cover",
                   previewRole === "admin"
-                    ? "object-[50%_14%]"
-                    : "object-[50%_20%]"
+                    ? "object-[68%_14%] lg:object-[50%_14%]"
+                    : "object-[60%_20%] lg:object-[50%_20%]"
                 )}
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
