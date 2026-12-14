@@ -92,3 +92,61 @@
 .fc .fc-daygrid-day:hover {
   background-color: #fafafa;
 }
+
+@media (max-width: 767px) {
+  .fc .fc-header-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+  }
+
+  .fc .fc-toolbar-chunk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+    justify-content: center;
+  }
+
+  .fc .fc-toolbar-chunk:last-child .fc-button-group {
+    width: 100%;
+    display: flex;
+  }
+
+  .fc .fc-toolbar-chunk:last-child .fc-button {
+    flex: 1 1 0%;
+    text-align: center;
+  }
+
+  .fc .fc-button {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .fc .fc-col-header-cell-cushion {
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    padding: 0.45rem 0.1rem;
+  }
+
+  .fc .fc-daygrid-day-number {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.35rem;
+  }
+
+  .fc .fc-daygrid-day-frame {
+    min-height: 3.1rem;
+  }
+
+  .fc .fc-event {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+  }
+}

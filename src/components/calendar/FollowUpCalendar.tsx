@@ -271,7 +271,7 @@ export function FollowUpCalendar({
       </Card>
 
       {/* Calendar */}
-      <Card className="p-4 sm:p-6">
+      <Card className="p-3 sm:p-6 overflow-hidden">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
           initialView="dayGridMonth"
@@ -280,9 +280,14 @@ export function FollowUpCalendar({
             center: "title",
             right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
           }}
-          views={{
-            listWeek: { buttonText: "Agenda" },
+          buttonText={{
+            today: "Today",
+            month: "Month",
+            week: "Week",
+            day: "Day",
+            list: "Agenda",
           }}
+          dayMaxEventRows={3}
           height="auto"
           events={events}
           dateClick={(info) => {
