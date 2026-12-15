@@ -28,6 +28,7 @@ import {
   bulkUpdateLeadStatusAction,
   changeLeadStatusAction,
   createLeadAction,
+  getLeadRawDetailsAction,
   restoreLeadAction,
   syncLeadsFromBackendAction,
 } from "@/actions/leads";
@@ -91,7 +92,27 @@ export function LeadsWorkspace({
   const [bulkStatus, setBulkStatus] = useState<string>("");
   const [createOpen, setCreateOpen] = useState(false);
   const [drawerLead, setDrawerLead] = useState<LeadWithAssignee | null>(null);
+  const [rawDetailsByLeadId, setRawDetailsByLeadId] = useState<
+    Record<string, Record<string, unknown> | null>
+  >({});
+  const [loadingRawId, setLoadingRawId] = useState<string | null>(null);
   const [wonLeadName, setWonLeadName] = useState<string | null>(null);
+
+  async function openLeadDrawer(lead: LeadWithAssignee) {
+    setDrawerLead(lead);
+    if (lead.raw_source_data !== null || lead.id in rawDetailsByLeadId) {
+      return;
+    }
+    setLoadingRawId(lead.id);
+    const res = await getLeadRawDetailsAction(lead.id);
+    setLoadingRawId((curr) => (curr === lead.id ? null : curr));
+    if (res.success) {
+      setRawDetailsByLeadId((prev) => ({
+        ...prev,
+        [lead.id]: res.data ?? null,
+      }));
+    }
+  }
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Quick follow-up inside drawer
@@ -615,7 +636,7 @@ export function LeadsWorkspace({
                   return (
                     <tr
                       key={lead.id}
-                      onClick={() => setDrawerLead(lead)}
+                      onClick={() => openLeadDrawer(lead)}
                       className="group hover:bg-neutral-50 transition cursor-pointer"
                     >
                       {role === "admin" ? (
@@ -830,7 +851,20 @@ export function LeadsWorkspace({
               </div>
             ) : null}
 
-            <SourceSheetFields rawSourceData={drawerLead.raw_source_data} />
+            {loadingRawId === drawerLead.id ? (
+              <div className="space-y-2">
+                <div className="h-3 w-24 rounded bg-slate-200 animate-pulse" />
+                <div className="h-24 w-full rounded-xl bg-slate-100 animate-pulse" />
+              </div>
+            ) : (
+              <SourceSheetFields
+                rawSourceData={
+                  drawerLead.raw_source_data ??
+                  rawDetailsByLeadId[drawerLead.id] ??
+                  null
+                }
+              />
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">

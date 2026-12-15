@@ -1,13 +1,9 @@
 "use client";
 
 import React, { useMemo, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
 import { toast } from "sonner";
 import {
   CalendarPlus,
@@ -22,9 +18,24 @@ import {
   updateFollowUpAction,
 } from "@/actions/follow-ups";
 import { formatDateTimeInTz } from "@/lib/utils/format";
-import { Button, Card, Input, Select, Textarea } from "@/components/ui/primitives";
+import {
+  Button,
+  Card,
+  Input,
+  Select,
+  Skeleton,
+  Textarea,
+} from "@/components/ui/primitives";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Modal } from "@/components/ui/modal";
+
+const CalendarGrid = dynamic(
+  () => import("@/components/calendar/CalendarGrid"),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[520px] w-full rounded-2xl" />,
+  }
+);
 import type {
   FollowUpType,
   FollowUpWithRelations,
@@ -272,34 +283,17 @@ export function FollowUpCalendar({
 
       {/* Calendar */}
       <Card className="p-3 sm:p-6 overflow-hidden">
-        <FullCalendar
-          plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
-          }}
-          buttonText={{
-            today: "Today",
-            month: "Month",
-            week: "Week",
-            day: "Day",
-            list: "Agenda",
-          }}
-          dayMaxEventRows={3}
-          height="auto"
+        <CalendarGrid
           events={events}
-          dateClick={(info) => {
+          onDateSelect={(dateStr) => {
             if (leads.length === 0) return;
             setNewForm((prev) => ({
               ...prev,
-              followUpAt: `${info.dateStr.slice(0, 10)}T10:00`,
+              followUpAt: `${dateStr.slice(0, 10)}T10:00`,
             }));
             setCreateOpen(true);
           }}
-          eventClick={(info) => {
-            const fu = info.event.extendedProps.followUp as FollowUpWithRelations;
+          onEventSelect={(fu) => {
             setSelectedEvent(fu);
             const dt = new Date(fu.follow_up_at);
             const pad = (n: number) => String(n).padStart(2, "0");

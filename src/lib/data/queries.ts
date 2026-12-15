@@ -29,6 +29,8 @@ import type {
 export const LEAD_ANALYTICS_COLUMNS =
   "id, external_id, name, phone, normalized_phone, email, company, source, campaign, platform, status, assigned_to, assigned_at, created_at, updated_at, last_contacted_at, next_follow_up_at, closed_at, closed_reason, is_archived";
 
+export const LEAD_LIST_COLUMNS = `${LEAD_ANALYTICS_COLUMNS}, message, notes, sheet_row_number`;
+
 const getCachedConfigFromDb = unstable_cache(
   async (): Promise<{ settings: AppSettings; statuses: LeadStatusConfig[] }> => {
     const fallbackSettings: AppSettings = {
@@ -115,8 +117,26 @@ export const getDistinctLeadSources = unstable_cache(
   { revalidate: 60, tags: ["lead-sources"] }
 );
 
+const getCachedAllProfiles = unstable_cache(
+  async (): Promise<Profile[]> => {
+    if (!isSupabaseConfigured() || !hasSupabaseSecretKey()) return [];
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("profiles")
+      .select("*")
+      .order("role", { ascending: true })
+      .order("full_name", { ascending: true });
+    return (data as Profile[]) ?? [];
+  },
+  ["flycrm-all-profiles"],
+  { revalidate: 60, tags: ["profiles"] }
+);
+
 export const getAllProfiles = cache(
   async (supabase: SupabaseClient): Promise<Profile[]> => {
+    if (hasSupabaseSecretKey()) {
+      return getCachedAllProfiles();
+    }
     const { data } = await supabase
       .from("profiles")
       .select("*")
@@ -153,7 +173,7 @@ export async function getLeadsList(
   let query = supabase
     .from("leads")
     .select(
-      "*, assignee:profiles!leads_assigned_to_fkey(id, full_name, email, is_active)",
+      `${LEAD_LIST_COLUMNS}, assignee:profiles!leads_assigned_to_fkey(id, full_name, email, is_active)`,
       { count: "exact" }
     );
 
@@ -217,6 +237,7 @@ export async function getLeadsList(
   const { data, count } = await query.range(fromIdx, toIdx);
   const leads = (data ?? []).map((row) => ({
     ...row,
+    raw_source_data: null,
     assignee: Array.isArray(row.assignee) ? row.assignee[0] ?? null : row.assignee,
   })) as LeadWithAssignee[];
 
@@ -357,6 +378,7 @@ export async function getFollowUpsList(
     employeeId?: string;
     followUpType?: string;
     status?: string;
+    limit?: number;
   }
 ): Promise<FollowUpWithRelations[]> {
   let query = supabase
@@ -365,7 +387,7 @@ export async function getFollowUpsList(
       "*, lead:leads!follow_ups_lead_id_fkey(id, name, phone, status, source, assigned_to, is_archived), assignee:profiles!follow_ups_assigned_to_fkey(id, full_name, email)"
     )
     .order("follow_up_at", { ascending: true })
-    .limit(1000);
+    .limit(params.limit ?? 500);
 
   if (params.role !== "admin") {
     query = query.eq("assigned_to", params.userId);

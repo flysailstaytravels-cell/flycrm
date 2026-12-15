@@ -46,6 +46,7 @@ export default async function AdminOverviewPage({
       role: "admin",
       userId: ctx.userId,
       employeeId: params.employee,
+      limit: 250,
     }),
     getActivityFeed(supabase, { role: "admin", userId: ctx.userId, limit: 8 }),
     getLeadsForAnalytics(supabase, {

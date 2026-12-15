@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   createAdminClient,
@@ -342,6 +342,8 @@ export async function verifyRegistrationOtpAction(
   }
 
   cookieStore.delete(PENDING_REG_COOKIE);
+  revalidateTag(`profile-${verifyData.user.id}`);
+  revalidateTag("profiles");
 
   await recordActivity({
     supabase: supabaseAdmin,
@@ -542,6 +544,8 @@ export async function updateMyProfileAction(input: {
       summary: "Updated personal profile details",
     });
 
+    revalidateTag(`profile-${ctx.userId}`);
+    revalidateTag("profiles");
     revalidatePath("/employee/profile");
     revalidatePath("/admin");
     return { success: true, data: null };

@@ -42,11 +42,11 @@ export async function updateSession(request: NextRequest) {
 
   const isPublic = PUBLIC_PATHS.has(pathname);
 
-  // Fast-path public home page when user has no Supabase session cookies
+  // Fast-path public routes when user has no Supabase session cookies
   const hasAuthCookie = request.cookies
     .getAll()
     .some((c) => c.name.startsWith("sb-"));
-  if (pathname === "/" && !hasAuthCookie) {
+  if (isPublic && !hasAuthCookie) {
     return supabaseResponse;
   }
 
@@ -67,11 +67,12 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verify JWT locally against cached JWKS (with automatic token refresh when expired)
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+  const userId = claimsError ? null : claimsData?.claims?.sub ?? null;
 
-  if (!user) {
+  if (!userId) {
     if (isPublic) return supabaseResponse;
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

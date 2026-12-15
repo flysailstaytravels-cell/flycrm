@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   createAdminClient,
   createClient,
@@ -88,6 +88,7 @@ export async function createEmployeeAction(
       newValues: { role: input.role, is_active: true },
     });
 
+    revalidateTag("profiles");
     revalidatePath("/admin/employees");
     revalidatePath("/admin/leads");
     return { success: true, data: profile as Profile };
@@ -146,6 +147,8 @@ export async function toggleEmployeeActiveAction(
       newValues: { is_active: isActive },
     });
 
+    revalidateTag(`profile-${employeeId}`);
+    revalidateTag("profiles");
     revalidatePath("/admin/employees");
     revalidatePath(`/admin/employees/${employeeId}`);
     return { success: true, data: null };

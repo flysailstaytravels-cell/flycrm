@@ -789,3 +789,40 @@ export async function syncLeadsFromBackendAction(): Promise<
     };
   }
 }
+
+export async function getLeadRawDetailsAction(
+  leadId: string
+): Promise<ActionResult<Record<string, unknown> | null>> {
+  try {
+    const ctx = await requireActionAuth();
+    const supabase = await createClient();
+    const { data: lead, error } = await supabase
+      .from("leads")
+      .select("id, assigned_to, is_archived, raw_source_data")
+      .eq("id", leadId)
+      .maybeSingle();
+
+    if (error || !lead) {
+      return { success: false, error: "Lead not found." };
+    }
+
+    if (
+      !canAccessLead(ctx.profile, {
+        assigned_to: lead.assigned_to as string | null,
+        is_archived: lead.is_archived as boolean,
+      })
+    ) {
+      return { success: false, error: "Forbidden." };
+    }
+
+    return {
+      success: true,
+      data: (lead.raw_source_data as Record<string, unknown> | null) ?? null,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Could not load details.",
+    };
+  }
+}

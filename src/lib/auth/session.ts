@@ -1,6 +1,12 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import {
+  createAdminClient,
+  createClient,
+  hasSupabaseSecretKey,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
 import { AuthorizationError } from "@/lib/permissions/guards";
 import type { Profile, UserRole } from "@/types/database";
 
@@ -9,32 +15,56 @@ export interface AuthContext {
   profile: Profile;
 }
 
+function getCachedProfileById(userId: string) {
+  return unstable_cache(
+    async (): Promise<Profile | null> => {
+      const admin = createAdminClient();
+      const { data: profile, error } = await admin
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error || !profile) return null;
+      return profile as Profile;
+    },
+    ["flycrm-profile-by-id", userId],
+    { revalidate: 30, tags: [`profile-${userId}`, "profiles"] }
+  )();
+}
+
 /**
  * Fetches the authenticated user's profile from Supabase.
- * Deduplicated per server request via React.cache so layout + page share one lookup.
+ * Verifies JWT locally via getClaims() (JWKS) and deduplicates per request via React.cache.
  */
 export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
 
-  if (authError || !user) return null;
+  const userId = claimsData?.claims?.sub;
+  if (claimsError || !userId) return null;
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  let profile: Profile | null = null;
+  if (hasSupabaseSecretKey()) {
+    profile = await getCachedProfileById(userId);
+  } else {
+    const { data, error: profileError } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
+    if (!profileError && data) {
+      profile = data as Profile;
+    }
+  }
 
-  if (profileError || !profile) return null;
+  if (!profile) return null;
 
   return {
-    userId: user.id,
-    profile: profile as Profile,
+    userId,
+    profile,
   };
 });
 

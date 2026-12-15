@@ -32,7 +32,7 @@ export default async function EmployeeDashboardPage({
   const [{ settings, statuses }, followUps, activityLogs, leads] =
     await Promise.all([
       getAppSettingsAndStatuses(supabase),
-      getFollowUpsList(supabase, { role: "employee", userId: ctx.userId }),
+      getFollowUpsList(supabase, { role: "employee", userId: ctx.userId, limit: 250 }),
       getActivityFeed(supabase, { role: "employee", userId: ctx.userId, limit: 8 }),
       getLeadsForAnalytics(supabase, {
         role: "employee",
