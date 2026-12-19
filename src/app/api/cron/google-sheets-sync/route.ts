@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminClient, hasSupabaseSecretKey } from "@/lib/supabase/server";
-import { executeGoogleSheetSync } from "@/lib/google-sheets/sync";
+import {
+  ensureBackendGoogleSheetIntegration,
+  runCoalescedGoogleSheetSync,
+} from "@/lib/google-sheets/sync";
+import { revalidateLeadPaths } from "@/lib/google-sheets/revalidate";
 import type { GoogleSheetIntegration } from "@/types/database";
 
 export async function GET(request: Request) {
@@ -47,18 +51,32 @@ async function handleCronSync(request: Request) {
     );
   }
 
+  let list = (integrations as GoogleSheetIntegration[] | null) ?? [];
+  if (list.length === 0) {
+    const ensured = await ensureBackendGoogleSheetIntegration(supabaseAdmin);
+    if (ensured) list = [ensured];
+  }
+
   const results = [];
-  for (const integration of integrations ?? []) {
-    const summary = await executeGoogleSheetSync(
+  let hasChanges = false;
+  for (const integration of list) {
+    const summary = await runCoalescedGoogleSheetSync(
       supabaseAdmin,
-      integration as GoogleSheetIntegration,
+      integration,
       null
     );
+    if (summary.insertedCount > 0 || summary.updatedCount > 0) {
+      hasChanges = true;
+    }
     results.push({
       integrationId: integration.id,
       name: integration.name,
       ...summary,
     });
+  }
+
+  if (hasChanges) {
+    revalidateLeadPaths();
   }
 
   return NextResponse.json({ ok: true, syncedIntegrations: results.length, results });

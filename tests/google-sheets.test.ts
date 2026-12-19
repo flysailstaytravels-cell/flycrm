@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasLeadSourceChanges,
   mapSheetRowToLead,
   parseCsvContent,
   parsePublishedTabsFromHtml,
@@ -178,6 +179,91 @@ describe("Google Sheets URL Validation & CSV Mapping", () => {
     expect(res.valid).toBe(true);
     if (res.valid) {
       expect(res.data.created_at).toBe("2026-10-04T20:48:49.000Z");
+    }
+  });
+
+  it("maps newly added worksheet tabs using flexible column header aliases", () => {
+    const defaultMapping: GoogleSheetColumnMapping = {
+      external_id: "id",
+      name: "full_name",
+      phone: "phone_number",
+      email: "email",
+      campaign: "campaign_name",
+      platform: "platform",
+      message: "ad_name",
+      created_at: "created_time",
+    };
+
+    const res = mapSheetRowToLead(
+      {
+        Name: "Aarav Patel",
+        Mobile: "+91 98765 11223",
+        Email: "aarav@example.com",
+        Campaign: "Maldives Summer 2027",
+        Remarks: "Interested in 5-night water villa",
+        Date: "2026-12-19T09:15:00+05:30",
+      },
+      2,
+      defaultMapping,
+      "MALDIVES INDIA"
+    );
+
+    expect(res.valid).toBe(true);
+    if (res.valid) {
+      expect(res.data.name).toBe("Aarav Patel");
+      expect(res.data.normalized_phone).toBe("919876511223");
+      expect(res.data.source).toBe("MALDIVES INDIA");
+      expect(res.data.campaign).toBe("Maldives Summer 2027");
+      expect(res.data.message).toBe("Interested in 5-night water villa");
+      expect(res.data.created_at).toBe("2026-12-19T03:45:00.000Z");
+    }
+  });
+
+  it("detects real source edits while skipping unchanged rows", () => {
+    const row = {
+      id: "l:1001",
+      full_name: "Nandni",
+      phone_number: "p:+61416599994",
+      email: "nandni@example.com",
+      created_time: "2026-09-10T14:21:03+05:30",
+    };
+    const mapped = mapSheetRowToLead(
+      row,
+      2,
+      { external_id: "id", name: "full_name", phone: "phone_number", email: "email", created_at: "created_time" },
+      "BALI"
+    );
+    expect(mapped.valid).toBe(true);
+    if (!mapped.valid) return;
+
+    const existing = {
+      id: "uuid-1",
+      external_id: "l:1001",
+      normalized_phone: "61416599994",
+      name: "Nandni",
+      phone: "+61416599994",
+      email: "nandni@example.com",
+      company: null,
+      source: "BALI",
+      campaign: null,
+      platform: null,
+      message: null,
+      created_at: "2026-09-10T08:51:03+00:00",
+      sheet_row_number: 2,
+      raw_source_data: row,
+    };
+
+    expect(hasLeadSourceChanges(existing, mapped.data)).toBe(false);
+
+    const edited = mapSheetRowToLead(
+      { ...row, remarks: "Called once" },
+      2,
+      { external_id: "id", name: "full_name", phone: "phone_number", email: "email", created_at: "created_time" },
+      "BALI"
+    );
+    expect(edited.valid).toBe(true);
+    if (edited.valid) {
+      expect(hasLeadSourceChanges(existing, edited.data)).toBe(true);
     }
   });
 });

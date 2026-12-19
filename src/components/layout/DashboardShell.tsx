@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   Activity,
   BarChart3,
@@ -93,9 +94,64 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const syncInFlightRef = useRef(false);
   const navItems = profile.role === "admin" ? ADMIN_NAV : EMPLOYEE_NAV;
+
+  // Lightweight visibility-aware background Google Sheet sync (respects 60s server cooldown)
+  useEffect(() => {
+    let active = true;
+
+    async function runAutoSync() {
+      if (syncInFlightRef.current || document.visibilityState === "hidden") {
+        return;
+      }
+      syncInFlightRef.current = true;
+      try {
+        const res = await fetch("/api/sync/auto", { method: "POST" });
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as {
+          synced?: boolean;
+          insertedCount?: number;
+          updatedCount?: number;
+        };
+        if (!active || !data.synced) return;
+
+        const inserted = data.insertedCount ?? 0;
+        const updated = data.updatedCount ?? 0;
+        if (inserted > 0 || updated > 0) {
+          if (inserted > 0) {
+            toast.success(
+              `${inserted} new lead${inserted === 1 ? "" : "s"} synced from Google Sheet`
+            );
+          }
+          router.refresh();
+        }
+      } catch {
+        // Silent background retry on next interval
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    }
+
+    const initialTimer = setTimeout(runAutoSync, 1200);
+    const interval = setInterval(runAutoSync, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        runAutoSync();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      active = false;
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [router]);
 
   const isActive = (item: NavItem) => {
     if (item.matchExact) return pathname === item.href;

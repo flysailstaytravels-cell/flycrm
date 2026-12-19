@@ -185,19 +185,72 @@ export type MapRowResult =
   | { valid: true; data: MappedLeadPayload }
   | { valid: false; rowNumber: number; reason: string };
 
+const DEFAULT_COLUMN_MAPPING: GoogleSheetColumnMapping = {
+  external_id: "id",
+  name: "full_name",
+  phone: "phone_number",
+  email: "email",
+  campaign: "campaign_name",
+  platform: "platform",
+  message: "ad_name",
+  created_at: "created_time",
+};
+
+const FIELD_ALIASES: Record<string, string[]> = {
+  name: ["full_name", "full name", "name", "lead_name", "lead name", "customer_name", "customer name", "client name"],
+  phone: ["phone_number", "phone number", "phone", "mobile", "mobile_number", "whatsapp", "whatsapp_number", "contact_number", "contact"],
+  email: ["email", "email_address", "email address", "mail"],
+  external_id: ["id", "external_id", "lead_id", "lead id"],
+  campaign: ["campaign_name", "campaign name", "campaign", "adset_name", "form_name"],
+  platform: ["platform", "channel"],
+  source: ["source"],
+  company: ["company", "company_name", "organization", "business_name"],
+  message: ["ad_name", "message", "enquiry", "inquiry", "remarks", "notes", "comment"],
+};
+
+function pickRowField(
+  row: Record<string, string>,
+  mappedKey: string | undefined,
+  aliases: string[] = []
+): string | undefined {
+  if (mappedKey) {
+    const exact = cleanOptionalText(row[mappedKey]);
+    if (exact) return exact;
+  }
+
+  const lowerLookup = new Map<string, string>();
+  for (const [k, v] of Object.entries(row)) {
+    const normKey = k.trim().toLowerCase();
+    if (!lowerLookup.has(normKey)) {
+      lowerLookup.set(normKey, v);
+    }
+  }
+
+  if (mappedKey) {
+    const ci = cleanOptionalText(lowerLookup.get(mappedKey.trim().toLowerCase()));
+    if (ci) return ci;
+  }
+
+  for (const alias of aliases) {
+    const val = cleanOptionalText(lowerLookup.get(alias.toLowerCase()));
+    if (val) return val;
+  }
+
+  return undefined;
+}
+
 export function mapSheetRowToLead(
   row: Record<string, string>,
   rowNumber: number,
   mapping: GoogleSheetColumnMapping,
   defaultSource = "Google Sheet"
 ): MapRowResult {
-  const getVal = (colKey?: string) => {
-    if (!colKey) return undefined;
-    return row[colKey];
-  };
-
-  const name = cleanOptionalText(getVal(mapping.name));
-  const rawPhoneInput = cleanOptionalText(getVal(mapping.phone));
+  const name = cleanOptionalText(
+    pickRowField(row, mapping.name, FIELD_ALIASES.name)
+  );
+  const rawPhoneInput = cleanOptionalText(
+    pickRowField(row, mapping.phone, FIELD_ALIASES.phone)
+  );
   // Strip Meta/Facebook Lead Ads "p:" prefix if present (e.g. "p:+61416599994")
   const rawPhone = rawPhoneInput ? rawPhoneInput.replace(/^p:\s*/i, "") : null;
   const normalizedPhone = normalizePhone(rawPhone);
@@ -213,8 +266,12 @@ export function mapSheetRowToLead(
     };
   }
 
-  const externalId = normalizeExternalId(getVal(mapping.external_id));
-  const source = cleanOptionalText(getVal(mapping.source)) ?? defaultSource;
+  const externalId = normalizeExternalId(
+    pickRowField(row, mapping.external_id, FIELD_ALIASES.external_id)
+  );
+  const source =
+    cleanOptionalText(pickRowField(row, mapping.source, FIELD_ALIASES.source)) ??
+    defaultSource;
   const createdAt = extractSheetCreatedAt(row, mapping.created_at);
 
   return {
@@ -224,12 +281,22 @@ export function mapSheetRowToLead(
       name,
       phone: rawPhone,
       normalized_phone: normalizedPhone,
-      email: cleanOptionalText(getVal(mapping.email)),
-      company: cleanOptionalText(getVal(mapping.company)),
+      email: cleanOptionalText(
+        pickRowField(row, mapping.email, FIELD_ALIASES.email)
+      ),
+      company: cleanOptionalText(
+        pickRowField(row, mapping.company, FIELD_ALIASES.company)
+      ),
       source,
-      campaign: cleanOptionalText(getVal(mapping.campaign)),
-      platform: cleanOptionalText(getVal(mapping.platform)),
-      message: cleanOptionalText(getVal(mapping.message)),
+      campaign: cleanOptionalText(
+        pickRowField(row, mapping.campaign, FIELD_ALIASES.campaign)
+      ),
+      platform: cleanOptionalText(
+        pickRowField(row, mapping.platform, FIELD_ALIASES.platform)
+      ),
+      message: cleanOptionalText(
+        pickRowField(row, mapping.message, FIELD_ALIASES.message)
+      ),
       created_at: createdAt,
       sheet_row_number: rowNumber,
       raw_source_data: row,
@@ -364,10 +431,138 @@ export interface SyncRunSummary {
   errorSummary: string | null;
 }
 
+type ExistingSyncLead = Pick<
+  Lead,
+  | "id"
+  | "external_id"
+  | "normalized_phone"
+  | "name"
+  | "phone"
+  | "email"
+  | "company"
+  | "source"
+  | "campaign"
+  | "platform"
+  | "message"
+  | "created_at"
+  | "sheet_row_number"
+  | "raw_source_data"
+>;
+
+function recordsEqual(
+  a: Record<string, unknown> | null,
+  b: Record<string, string>
+): boolean {
+  if (!a) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const k of keysB) {
+    if (String(a[k] ?? "") !== String(b[k] ?? "")) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function hasLeadSourceChanges(
+  existing: ExistingSyncLead,
+  payload: MappedLeadPayload
+): boolean {
+  if (
+    existing.name !== payload.name ||
+    existing.phone !== payload.phone ||
+    existing.normalized_phone !== payload.normalized_phone ||
+    (existing.email ?? null) !== payload.email ||
+    (existing.company ?? null) !== payload.company ||
+    existing.source !== payload.source ||
+    (existing.campaign ?? null) !== payload.campaign ||
+    (existing.platform ?? null) !== payload.platform ||
+    (existing.message ?? null) !== payload.message ||
+    (existing.sheet_row_number ?? null) !== payload.sheet_row_number
+  ) {
+    return true;
+  }
+
+  if (payload.created_at) {
+    const existingMs = Date.parse(existing.created_at);
+    const payloadMs = Date.parse(payload.created_at);
+    if (!Number.isNaN(payloadMs) && existingMs !== payloadMs) {
+      return true;
+    }
+  }
+
+  return !recordsEqual(existing.raw_source_data, payload.raw_source_data);
+}
+
+let activeSyncPromise: Promise<SyncRunSummary> | null = null;
+
+export async function ensureBackendGoogleSheetIntegration(
+  supabaseAdmin: SupabaseClient
+): Promise<GoogleSheetIntegration | null> {
+  const envUrl = process.env.GOOGLE_SHEET_CSV_URL?.trim();
+
+  const { data: existing } = await supabaseAdmin
+    .from("google_sheet_integrations")
+    .select("*")
+    .eq("is_active", true)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existing) {
+    if (envUrl && existing.sheet_url !== envUrl) {
+      const { data: updated } = await supabaseAdmin
+        .from("google_sheet_integrations")
+        .update({ sheet_url: envUrl })
+        .eq("id", existing.id)
+        .select("*")
+        .single();
+      return (updated as GoogleSheetIntegration | null) ?? (existing as GoogleSheetIntegration);
+    }
+    return existing as GoogleSheetIntegration;
+  }
+
+  if (!envUrl) return null;
+
+  const { data: created } = await supabaseAdmin
+    .from("google_sheet_integrations")
+    .insert({
+      name: "Primary Lead Sheet",
+      sheet_url: envUrl,
+      sheet_tab: "Sheet1",
+      column_mapping: DEFAULT_COLUMN_MAPPING,
+      is_active: true,
+    })
+    .select("*")
+    .single();
+
+  return (created as GoogleSheetIntegration | null) ?? null;
+}
+
+export function runCoalescedGoogleSheetSync(
+  supabaseAdmin: SupabaseClient,
+  integration: GoogleSheetIntegration,
+  actorUserId: string | null
+): Promise<SyncRunSummary> {
+  if (activeSyncPromise) {
+    return activeSyncPromise;
+  }
+  activeSyncPromise = executeGoogleSheetSync(
+    supabaseAdmin,
+    integration,
+    actorUserId
+  ).finally(() => {
+    activeSyncPromise = null;
+  });
+  return activeSyncPromise;
+}
+
 /**
  * Executes an idempotent Google Sheet synchronization against Supabase.
  * - Matches existing leads by external_id first, then (normalized_phone + lower(source)).
  * - Never overwrites CRM-managed fields (status, assigned_to, notes, follow-ups).
+ * - Skips redundant updates when source columns are unchanged.
  * - Never deletes leads removed from the sheet.
  */
 export async function executeGoogleSheetSync(
@@ -406,19 +601,21 @@ export async function executeGoogleSheetSync(
       integration.sheet_tab || integration.name || "Google Sheet"
     );
 
-    // Load existing leads minimal deduplication fields in one query
+    // Load existing leads source comparison fields in one query
     const { data: existingLeads, error: existingErr } = await supabaseAdmin
       .from("leads")
-      .select("id, external_id, normalized_phone, source");
+      .select(
+        "id, external_id, normalized_phone, name, phone, email, company, source, campaign, platform, message, created_at, sheet_row_number, raw_source_data"
+      );
 
     if (existingErr) {
       throw new Error(`Failed loading existing leads: ${existingErr.message}`);
     }
 
-    const byExternalId = new Map<string, Pick<Lead, "id" | "external_id" | "normalized_phone" | "source">>();
-    const byPhoneSource = new Map<string, Pick<Lead, "id" | "external_id" | "normalized_phone" | "source">>();
+    const byExternalId = new Map<string, ExistingSyncLead>();
+    const byPhoneSource = new Map<string, ExistingSyncLead>();
 
-    for (const lead of existingLeads ?? []) {
+    for (const lead of (existingLeads ?? []) as ExistingSyncLead[]) {
       if (lead.external_id) {
         byExternalId.set(lead.external_id, lead);
       }
@@ -516,6 +713,9 @@ export async function executeGoogleSheetSync(
           byPhoneSource.get(phoneSourceKey);
 
         if (existing) {
+          if (!hasLeadSourceChanges(existing, payload)) {
+            continue;
+          }
           // Update ONLY permitted source fields; never overwrite CRM-managed fields
           const updateFields: Record<string, unknown> = {
             name: payload.name,
@@ -658,20 +858,27 @@ export async function executeGoogleSheetSync(
       })
       .eq("id", integration.id);
 
-    await recordActivity({
-      supabase: supabaseAdmin,
-      actorUserId,
-      actionType: "google_sheets_sync",
-      entityType: "google_sheet_integration",
-      entityId: integration.id,
-      summary: `Synced Google Sheet '${integration.name}': ${insertedCount} inserted, ${updatedCount} updated, ${skippedCount} skipped`,
-      newValues: {
-        insertedCount,
-        updatedCount,
-        skippedCount,
-        status: finalStatus,
-      },
-    });
+    if (
+      actorUserId !== null ||
+      insertedCount > 0 ||
+      updatedCount > 0 ||
+      finalStatus !== "success"
+    ) {
+      await recordActivity({
+        supabase: supabaseAdmin,
+        actorUserId,
+        actionType: "google_sheets_sync",
+        entityType: "google_sheet_integration",
+        entityId: integration.id,
+        summary: `Synced Google Sheet '${integration.name}': ${insertedCount} inserted, ${updatedCount} updated, ${skippedCount} skipped`,
+        newValues: {
+          insertedCount,
+          updatedCount,
+          skippedCount,
+          status: finalStatus,
+        },
+      });
+    }
 
     return {
       syncLogId,

@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
 import {
   createAdminClient,
   createClient,
@@ -23,33 +22,15 @@ import {
   updateLeadSchema,
 } from "@/lib/validations/schemas";
 import {
-  executeGoogleSheetSync,
+  ensureBackendGoogleSheetIntegration,
+  runCoalescedGoogleSheetSync,
   type SyncRunSummary,
 } from "@/lib/google-sheets/sync";
+import { revalidateLeadPaths } from "@/lib/google-sheets/revalidate";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
 import { normalizePhone } from "@/lib/utils/normalize";
 import { recordActivity } from "@/lib/activity/logger";
-import type {
-  ActionResult,
-  GoogleSheetIntegration,
-  Lead,
-} from "@/types/database";
-
-function revalidateLeadPaths(leadId?: string) {
-  revalidateTag("lead-sources");
-  revalidatePath("/admin");
-  revalidatePath("/admin/leads");
-  revalidatePath("/admin/reports");
-  revalidatePath("/admin/activity");
-  revalidatePath("/employee");
-  revalidatePath("/employee/leads");
-  revalidatePath("/employee/reports");
-  revalidatePath("/employee/activity");
-  if (leadId) {
-    revalidatePath(`/admin/leads/${leadId}`);
-    revalidatePath(`/employee/leads/${leadId}`);
-  }
-}
+import type { ActionResult, Lead } from "@/types/database";
 
 export async function createLeadAction(
   rawInput: unknown
@@ -727,38 +708,7 @@ export async function syncLeadsFromBackendAction(): Promise<
     const supabase = await createClient();
     const writer = hasSupabaseSecretKey() ? createAdminClient() : supabase;
 
-    let { data: integration } = await writer
-      .from("google_sheet_integrations")
-      .select("*")
-      .eq("is_active", true)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (!integration && process.env.GOOGLE_SHEET_CSV_URL) {
-      const { data: created } = await writer
-        .from("google_sheet_integrations")
-        .insert({
-          name: "Primary Lead Sheet",
-          sheet_url: process.env.GOOGLE_SHEET_CSV_URL,
-          sheet_tab: "Sheet1",
-          column_mapping: {
-            external_id: "id",
-            name: "full_name",
-            phone: "phone_number",
-            email: "email",
-            campaign: "campaign_name",
-            platform: "platform",
-            message: "ad_name",
-            created_at: "created_time",
-          },
-          is_active: true,
-        })
-        .select("*")
-        .single();
-      integration = created;
-    }
-
+    const integration = await ensureBackendGoogleSheetIntegration(writer);
     if (!integration) {
       return {
         success: false,
@@ -767,9 +717,9 @@ export async function syncLeadsFromBackendAction(): Promise<
       };
     }
 
-    const summary = await executeGoogleSheetSync(
+    const summary = await runCoalescedGoogleSheetSync(
       writer,
-      integration as GoogleSheetIntegration,
+      integration,
       ctx.userId
     );
 
